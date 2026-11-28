@@ -1,0 +1,8 @@
+target/
+logs/
+data/*.db
+.idea/
+*.iml
+exports/
+backups/
+docs/screenshots/*.tmp
