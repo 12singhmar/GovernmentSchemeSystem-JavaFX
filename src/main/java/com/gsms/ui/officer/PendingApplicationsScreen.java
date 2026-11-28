@@ -81,15 +81,11 @@ public class PendingApplicationsScreen {
                 Ui.row(search, scheme), table, Ui.row(review));
     }
 
-    public void openReview(Application a) {
+    private void openReview(Application a) {
         try {
             new ReviewWindow(a.getId(), shell::refresh).show();
         } catch (GsmsException e) {
             AlertHelper.showError(e);
         }
-    }
-
-    public TableView<Application> getTable() {
-        return table;
     }
 }

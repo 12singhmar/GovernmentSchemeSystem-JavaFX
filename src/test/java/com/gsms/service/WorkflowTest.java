@@ -146,9 +146,9 @@ class WorkflowTest extends TestDb {
         int id = appId("savitri", 5);   // Ujjwala, submitted, rural development department
         loginAs("emp004");
         ReviewDetails r = apps.openForReview(id);
-        assertEquals(ApplicationStatus.UNDER_REVIEW, r.application().getStatus());
-        assertTrue(r.eligibility().isEligible());
-        assertTrue(r.benefitIfApproved() > 0);
+        assertEquals(ApplicationStatus.UNDER_REVIEW, r.getApplication().getStatus());
+        assertTrue(r.getEligibility().isEligible());
+        assertTrue(r.getBenefitIfApproved() > 0);
     }
 
     @Test

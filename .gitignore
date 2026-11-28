@@ -6,3 +6,8 @@ data/*.db
 exports/
 backups/
 docs/screenshots/*.tmp
+
+# Personal documents (report, study guide, screenshots): kept local only
+docs/*.docx
+docs/*.pdf
+docs/screenshots/

@@ -23,7 +23,7 @@ import javafx.scene.layout.VBox;
 import java.io.File;
 import java.time.LocalDate;
 
-/** One-click export of every report, and serialization backup / restore of scheme configuration. */
+/** One-click export of every report, and serialization backups of the scheme settings. */
 public class BackupScreen {
 
     private final BackupService backups = new BackupService();
@@ -38,8 +38,6 @@ public class BackupScreen {
         exportAll.setOnAction(e -> exportAll());
         Button backup = Ui.button("Back up schemes now", "primary");
         backup.setOnAction(e -> backup());
-        Button restore = Ui.button("Restore selected backup", "danger");
-        restore.setOnAction(e -> restore());
 
         files.setCellFactory(l -> new ListCell<>() {
             @Override
@@ -62,9 +60,9 @@ public class BackupScreen {
         VBox right = new VBox(8, info, preview);
         HBox.setHgrow(right, Priority.ALWAYS);
         return Ui.page("Export & Backup",
-                "Backups serialize every scheme with its rules and budget. Restoring never touches applications or payments.",
+                "A backup saves every scheme with its rules and budget to a .ser file. Click a backup to see what is inside.",
                 Ui.card(Ui.sectionTitle("Export"), Ui.row(exportAll, Ui.muted("Writes one CSV per report into exports/"))),
-                Ui.card(Ui.sectionTitle("Scheme backups"), Ui.row(backup, restore), new HBox(12, files, right)));
+                Ui.card(Ui.sectionTitle("Scheme backups"), Ui.row(backup), new HBox(12, files, right)));
     }
 
     private void reloadFiles() {
@@ -103,7 +101,7 @@ public class BackupScreen {
         }
     }
 
-    public void backup() {
+    private void backup() {
         try {
             File f = backups.backupSchemes();
             reloadFiles();
@@ -114,24 +112,4 @@ public class BackupScreen {
         }
     }
 
-    private void restore() {
-        if (selected == null) {
-            AlertHelper.warning("Select a backup", "Choose a backup file from the list first.");
-            return;
-        }
-        if (!AlertHelper.confirm("Restore backup from " + selected.getCreatedAt() + "?",
-                "Scheme details, rules and budgets are replaced with the backed-up values. Applications and payments are kept.")) {
-            return;
-        }
-        try {
-            int n = backups.restore(selected);
-            AlertHelper.info("Restored", n + " schemes restored.");
-        } catch (GsmsException e) {
-            AlertHelper.showError(e);
-        }
-    }
-
-    public ListView<File> getFiles() {
-        return files;
-    }
 }

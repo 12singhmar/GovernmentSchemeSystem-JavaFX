@@ -14,6 +14,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 
 public class DepartmentsScreen {
 
@@ -52,7 +53,7 @@ public class DepartmentsScreen {
         Button delete = Ui.button("Delete", "danger");
         delete.setOnAction(e -> delete());
 
-        var editor = Ui.card(Ui.sectionTitle("Department details"), form, Ui.row(newBtn, save, delete));
+        VBox editor = Ui.card(Ui.sectionTitle("Department details"), form, Ui.row(newBtn, save, delete));
         editor.setPrefWidth(380);
         HBox body = new HBox(14, table, editor);
         HBox.setHgrow(table, Priority.ALWAYS);

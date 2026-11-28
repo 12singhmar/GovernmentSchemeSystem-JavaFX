@@ -26,7 +26,10 @@ public class MyPaymentsScreen {
         table.getColumns().add(Ui.col("Status", Disbursement::getStatus, 100));
         table.setItems(FXCollections.observableArrayList(payments));
 
-        double total = payments.stream().mapToDouble(Disbursement::getAmount).sum();
+        double total = 0;
+        for (Disbursement d : payments) {
+            total += d.getAmount();
+        }
         Label sum = Ui.sectionTitle("Total received: " + Fmt.money(total) + " in " + payments.size() + " payment(s)");
         return Ui.page("My Payments", "Benefits paid by Direct Benefit Transfer to your registered bank account.", sum, table);
     }

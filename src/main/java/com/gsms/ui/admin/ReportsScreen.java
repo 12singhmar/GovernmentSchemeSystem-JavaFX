@@ -35,22 +35,22 @@ public class ReportsScreen {
         Button txt = new Button("Export text report");
         txt.setOnAction(e -> export("txt"));
         show(choice.getValue());
-        return Ui.page("Reports", "Scheme-wise, department-wise, fund usage, status counts, officer performance and state-wise payments.",
+        return Ui.page("Reports", "Scheme-wise, department-wise, fund usage and status counts.",
                 Ui.row(choice, Ui.spacer(), csv, txt), table);
     }
 
-    public void show(String name) {
+    private void show(String name) {
         try {
             current = reports.run(name);
             table.getColumns().clear();
-            for (int i = 0; i < current.headers().size(); i++) {
+            for (int i = 0; i < current.getHeaders().size(); i++) {
                 final int index = i;
-                TableColumn<List<String>, String> c = new TableColumn<>(current.headers().get(i));
+                TableColumn<List<String>, String> c = new TableColumn<>(current.getHeaders().get(i));
                 c.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().get(index)));
                 c.setPrefWidth(i == 1 ? 220 : 110);
                 table.getColumns().add(c);
             }
-            table.setItems(FXCollections.observableArrayList(current.rows()));
+            table.setItems(FXCollections.observableArrayList(current.getRows()));
         } catch (GsmsException e) {
             AlertHelper.showError(e);
         }
@@ -61,11 +61,11 @@ public class ReportsScreen {
             return;
         }
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export " + current.title());
+        chooser.setTitle("Export " + current.getTitle());
         File folder = new File("exports");
         folder.mkdirs();
         chooser.setInitialDirectory(folder.getAbsoluteFile());
-        chooser.setInitialFileName(current.title().toLowerCase().replaceAll("[^a-z0-9]+", "-") + "-" + LocalDate.now() + "." + extension);
+        chooser.setInitialFileName(current.getTitle().toLowerCase().replaceAll("[^a-z0-9]+", "-") + "-" + LocalDate.now() + "." + extension);
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(extension.toUpperCase() + " file", "*." + extension));
         File file = chooser.showSaveDialog(Navigator.getStage());
         if (file == null) {
@@ -73,7 +73,7 @@ public class ReportsScreen {
         }
         try {
             reports.export(current, file);
-            AlertHelper.info("Exported", current.rows().size() + " rows written to\n" + file.getAbsolutePath());
+            AlertHelper.info("Exported", current.getRows().size() + " rows written to\n" + file.getAbsolutePath());
         } catch (GsmsException e) {
             AlertHelper.showError(e);
         }

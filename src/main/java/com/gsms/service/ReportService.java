@@ -62,16 +62,6 @@ public class ReportService {
                 "SELECT status AS \"Status\", COUNT(*) AS \"Applications\","
                 + " printf('%.1f', COUNT(*) * 100.0 / (SELECT COUNT(*) FROM application)) AS \"Share %\""
                 + " FROM application GROUP BY status ORDER BY COUNT(*) DESC");
-        REPORTS.put("Officer performance",
-                "SELECT officer_name AS \"Officer\", department_name AS \"Department\","
-                + " IFNULL(assigned_state, '-') AS \"State\", total_handled AS \"Handled\","
-                + " approved AS \"Approved\", rejected AS \"Rejected\", avg_days AS \"Avg days to decide\""
-                + " FROM v_officer_performance WHERE total_handled > 0 ORDER BY total_handled DESC");
-        REPORTS.put("State-wise beneficiaries",
-                "SELECT c.state AS \"State\", COUNT(DISTINCT c.citizen_id) AS \"Beneficiaries\","
-                + " COUNT(f.disbursement_id) AS \"Payments\", printf('%.2f', IFNULL(SUM(f.amount), 0)) AS \"Paid (Rs)\""
-                + " FROM fund_disbursement f JOIN application a ON a.application_id = f.application_id"
-                + " JOIN citizen c ON c.citizen_id = a.citizen_id GROUP BY c.state ORDER BY SUM(f.amount) DESC");
     }
 
     private final ReportDAO reportDAO = new ReportDAO();
@@ -119,8 +109,8 @@ public class ReportService {
         boolean csv = file.getName().toLowerCase().endsWith(".csv");
         try (BufferedWriter out = new BufferedWriter(new FileWriter(file, StandardCharsets.UTF_8))) {
             if (csv) {
-                writeCsvRow(out, table.headers());
-                for (List<String> row : table.rows()) {
+                writeCsvRow(out, table.getHeaders());
+                for (List<String> row : table.getRows()) {
                     writeCsvRow(out, row);
                 }
             } else {
@@ -129,7 +119,7 @@ public class ReportService {
         } catch (IOException e) {
             throw new GsmsException("Could not write " + file + ": " + e.getMessage(), e);
         }
-        LOG.info("Exported '" + table.title() + "' to " + file + " by " + Session.getUsername());
+        LOG.info("Exported '" + table.getTitle() + "' to " + file + " by " + Session.getUsername());
         return file;
     }
 
@@ -148,16 +138,16 @@ public class ReportService {
     }
 
     private static void writeText(BufferedWriter out, ReportTable t) throws IOException {
-        int[] widths = new int[t.headers().size()];
+        int[] widths = new int[t.getHeaders().size()];
         for (int i = 0; i < widths.length; i++) {
-            widths[i] = t.headers().get(i).length();
-            for (List<String> row : t.rows()) {
+            widths[i] = t.getHeaders().get(i).length();
+            for (List<String> row : t.getRows()) {
                 widths[i] = Math.max(widths[i], row.get(i).length());
             }
         }
         out.write("GOVERNMENT SCHEME MANAGEMENT SYSTEM");
         out.newLine();
-        out.write(t.title().toUpperCase());
+        out.write(t.getTitle().toUpperCase());
         out.newLine();
         out.write("Generated " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
                 + " by " + Session.getUsername());
@@ -165,20 +155,20 @@ public class ReportService {
         out.newLine();
         StringBuilder rule = new StringBuilder();
         for (int i = 0; i < widths.length; i++) {
-            out.write(pad(t.headers().get(i), widths[i]));
+            out.write(pad(t.getHeaders().get(i), widths[i]));
             rule.append("-".repeat(widths[i])).append("  ");
         }
         out.newLine();
         out.write(rule.toString());
         out.newLine();
-        for (List<String> row : t.rows()) {
+        for (List<String> row : t.getRows()) {
             for (int i = 0; i < widths.length; i++) {
                 out.write(pad(row.get(i), widths[i]));
             }
             out.newLine();
         }
         out.newLine();
-        out.write(t.rows().size() + " rows");
+        out.write(t.getRows().size() + " rows");
         out.newLine();
     }
 

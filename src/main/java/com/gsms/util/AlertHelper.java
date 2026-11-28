@@ -14,7 +14,6 @@ import javafx.stage.Window;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -23,14 +22,7 @@ public final class AlertHelper {
 
     private static final Logger LOG = LoggerUtil.getLogger(AlertHelper.class);
 
-    /** Screenshot tour hook: when set, alerts are shown without blocking and handed to it. */
-    private static Consumer<Alert> nonBlockingObserver;
-
     private AlertHelper() {
-    }
-
-    public static void setNonBlockingObserver(Consumer<Alert> observer) {
-        nonBlockingObserver = observer;
     }
 
     public static void info(String header, String message) {
@@ -71,11 +63,6 @@ public final class AlertHelper {
 
     public static boolean confirm(String header, String message) {
         Alert alert = build(Alert.AlertType.CONFIRMATION, "Please confirm", header, message);
-        if (nonBlockingObserver != null) {
-            alert.show();
-            nonBlockingObserver.accept(alert);
-            return false;
-        }
         Optional<ButtonType> answer = alert.showAndWait();
         return answer.isPresent() && answer.get() == ButtonType.OK;
     }
@@ -106,11 +93,6 @@ public final class AlertHelper {
 
     private static void show(Alert.AlertType type, String title, String header, String message) {
         Alert alert = build(type, title, header, message);
-        if (nonBlockingObserver != null) {
-            alert.show();
-            nonBlockingObserver.accept(alert);
-        } else {
-            alert.showAndWait();
-        }
+        alert.showAndWait();
     }
 }

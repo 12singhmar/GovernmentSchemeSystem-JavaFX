@@ -11,7 +11,6 @@ Needs JDK 21 or newer. Maven is bundled with IntelliJ (or install it separately)
 ```
 mvn javafx:run                      # start the app
 mvn test                            # 29 tests covering every business rule
-mvn javafx:run -Dmain.class=com.gsms.tools.ScreenshotTour   # regenerate docs/screenshots
 ```
 
 In IntelliJ: open the folder, then Maven > Plugins > javafx > `javafx:run`.
@@ -54,10 +53,8 @@ src/main/java/com/gsms/
   ui/              LoginView, RegisterView, common/, citizen/, officer/, admin/
   util/            DBConnection, DatabaseInitializer, ConfigLoader, LoggerUtil, Validator,
                    AlertHelper, Session, Navigator, Fmt
-  tools/           ScreenshotTour
 src/main/resources/db/   schema.sql, seed.sql
-tools/generate_seed.py   regenerates seed.sql (deterministic)
-docs/                    original Oracle script, screenshots for the report
+docs/                    original Oracle script
 ```
 
 Layers only call downward: UI -> service -> DAO -> SQLite. The UI never contains SQL.

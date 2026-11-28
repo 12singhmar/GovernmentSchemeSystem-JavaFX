@@ -21,7 +21,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
 
 public class OfficerHomeScreen {
 
@@ -35,7 +35,12 @@ public class OfficerHomeScreen {
         Officer me = Session.requireOfficer();
         ApplicationService apps = new ApplicationService();
         List<Application> pending = apps.pendingForMyDepartment();
-        long submitted = pending.stream().filter(a -> a.getStatus() == ApplicationStatus.SUBMITTED).count();
+        int submitted = 0;
+        for (Application a : pending) {
+            if (a.getStatus() == ApplicationStatus.SUBMITTED) {
+                submitted++;
+            }
+        }
         int toPay = apps.awaitingDisbursement().size();
         int processed = apps.processedForMyDepartment().size();
 
@@ -45,8 +50,12 @@ public class OfficerHomeScreen {
                 Ui.statCard("Approved, awaiting payment", String.valueOf(toPay)),
                 Ui.statCard("Processed", String.valueOf(processed)));
 
-        List<Scheme> mine = new SchemeService().allSchemes().stream()
-                .filter(s -> s.getDepartmentId() == me.getDepartmentId()).collect(Collectors.toList());
+        List<Scheme> mine = new ArrayList<>();
+        for (Scheme s : new SchemeService().allSchemes()) {
+            if (s.getDepartmentId() == me.getDepartmentId()) {
+                mine.add(s);
+            }
+        }
         TableView<Scheme> pools = Ui.table("Your department has no schemes.");
         pools.getColumns().add(Ui.col("Scheme", Scheme::getName, 230));
         pools.getColumns().add(Ui.col("Budget", s -> Fmt.money(s.getFundPool().getTotalBudget()), 170));

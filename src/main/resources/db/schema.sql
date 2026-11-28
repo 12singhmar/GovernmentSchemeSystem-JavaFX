@@ -324,21 +324,6 @@ FROM scheme s
 JOIN scheme_fund_pool p ON s.scheme_id     = p.scheme_id
 JOIN department d       ON s.department_id = d.department_id;
 
-CREATE VIEW v_officer_performance AS
-SELECT o.officer_id,
-       o.officer_name,
-       o.assigned_state,
-       d.department_name,
-       COUNT(a.application_id)                                          AS total_handled,
-       SUM(CASE WHEN a.status IN ('APPROVED','DISBURSED') THEN 1 ELSE 0 END) AS approved,
-       SUM(CASE WHEN a.status = 'REJECTED' THEN 1 ELSE 0 END)           AS rejected,
-       IFNULL(ROUND(AVG(CASE WHEN a.decision_date IS NOT NULL
-                             THEN julianday(a.decision_date) - julianday(a.apply_date)
-                        END), 1), 0)                                    AS avg_days
-FROM officer o
-JOIN department d       ON o.department_id = d.department_id
-LEFT JOIN application a ON o.officer_id    = a.officer_id
-GROUP BY o.officer_id, o.officer_name, o.assigned_state, d.department_name;
 
 -- ============================================================
 -- Where the Oracle PL/SQL went (Java service layer):
@@ -355,4 +340,5 @@ GROUP BY o.officer_id, o.officer_name, o.assigned_state, d.department_name;
 --   trg_application_audit     -> AuditDAO.log() inside each status-change transaction
 --   trg_no_duplicate_app      -> ux_application_active
 --   generate_scheme_report()  -> ReportService + v_scheme_fund_status
+--   v_officer_performance     -> not ported (not needed by any screen)
 -- ============================================================

@@ -56,7 +56,7 @@ public class DisbursementScreen {
                 Ui.sectionTitle("Payments made by your department"), history);
     }
 
-    public void disburseSelected() {
+    private void disburseSelected() {
         Application a = waiting.getSelectionModel().getSelectedItem();
         if (a == null || !AlertHelper.confirm("Pay " + Fmt.money(a.getBenefitAmount()) + " to " + a.getCitizenName() + "?",
                 "This sends the payment for application #" + a.getId() + " and cannot be undone.")) {
@@ -70,9 +70,5 @@ public class DisbursementScreen {
         } catch (GsmsException e) {
             AlertHelper.showError(e);
         }
-    }
-
-    public TableView<Application> getWaiting() {
-        return waiting;
     }
 }

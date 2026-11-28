@@ -64,13 +64,7 @@ public class LoginView {
         return root;
     }
 
-    /** Package-visible so the screenshot tour can drive it. */
-    public void fill(String user, String pass) {
-        username.setText(user);
-        password.setText(pass);
-    }
-
-    void attemptLogin() {
+    private void attemptLogin() {
         try {
             auth.login(username.getText(), password.getText());
             Navigator.showDashboard();
@@ -79,9 +73,5 @@ public class LoginView {
             password.clear();
             password.requestFocus();
         }
-    }
-
-    public void submit() {
-        attemptLogin();
     }
 }

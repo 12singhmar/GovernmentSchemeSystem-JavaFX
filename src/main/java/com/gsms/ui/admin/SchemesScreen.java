@@ -135,8 +135,14 @@ public class SchemesScreen {
         FundPool p = s == null ? null : s.getFundPool();
         name.setText(s == null ? "" : s.getName());
         code.setText(s == null ? "" : s.getCode());
-        department.setValue(s == null ? null : department.getItems().stream()
-                .filter(d -> d.getId() == s.getDepartmentId()).findFirst().orElse(null));
+        department.setValue(null);
+        if (s != null) {
+            for (Department d : department.getItems()) {
+                if (d.getId() == s.getDepartmentId()) {
+                    department.setValue(d);
+                }
+            }
+        }
         type.setValue(s == null ? "MAJOR" : s.getSchemeType());
         launch.setValue(s == null ? LocalDate.now() : s.getLaunchDate());
         end.setValue(s == null ? null : s.getEndDate());
@@ -247,9 +253,5 @@ public class SchemesScreen {
         } catch (GsmsException e) {
             AlertHelper.showError(e);
         }
-    }
-
-    public TableView<Scheme> getTable() {
-        return table;
     }
 }

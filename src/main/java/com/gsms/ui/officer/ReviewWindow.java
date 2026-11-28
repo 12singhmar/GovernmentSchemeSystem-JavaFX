@@ -46,11 +46,11 @@ public class ReviewWindow {
         this.afterDecision = afterDecision;
     }
 
-    public Stage show() throws GsmsException {
+    public void show() throws GsmsException {
         details = apps.openForReview(applicationId);   // SUBMITTED becomes UNDER_REVIEW here
-        Application a = details.application();
-        Citizen c = details.applicant();
-        Scheme s = details.scheme();
+        Application a = details.getApplication();
+        Citizen c = details.getApplicant();
+        Scheme s = details.getScheme();
 
         GridPane who = Ui.form();
         Ui.addRow(who, "Name", new Label(c.getFullName()));
@@ -73,12 +73,12 @@ public class ReviewWindow {
         Ui.addRow(scheme, "Applicant note", new Label(Ui.orDash(a.getRemarks())));
 
         VBox verdict = new VBox(4);
-        if (details.eligibility().isEligible()) {
+        if (details.getEligibility().isEligible()) {
             verdict.getStyleClass().add("eligible-box");
-            Label ok = new Label("✔  Eligible. Benefit if approved: " + Fmt.money(details.benefitIfApproved()));
+            Label ok = new Label("✔  Eligible. Benefit if approved: " + Fmt.money(details.getBenefitIfApproved()));
             ok.getStyleClass().add("ok");
             verdict.getChildren().add(ok);
-            if (!s.getFundPool().canPay(details.benefitIfApproved())) {
+            if (!s.getFundPool().canPay(details.getBenefitIfApproved())) {
                 Label low = new Label("⚠  The fund pool cannot cover this amount; approval will be refused.");
                 low.getStyleClass().add("bad");
                 verdict.getChildren().add(low);
@@ -88,7 +88,7 @@ public class ReviewWindow {
             Label bad = new Label("✖  Not eligible any more");
             bad.getStyleClass().add("bad");
             verdict.getChildren().add(bad);
-            for (String r : details.eligibility().getFailures()) {
+            for (String r : details.getEligibility().getFailures()) {
                 verdict.getChildren().add(new Label("•  " + r));
             }
         }
@@ -97,7 +97,7 @@ public class ReviewWindow {
         docs.getColumns().add(Ui.col("Document", CitizenDocument::getDocType, 130));
         docs.getColumns().add(Ui.col("Number", CitizenDocument::getDocNumber, 150));
         docs.getColumns().add(Ui.col("Status", CitizenDocument::getStatus, 90));
-        docs.setItems(FXCollections.observableArrayList(details.documents()));
+        docs.setItems(FXCollections.observableArrayList(details.getDocuments()));
         docs.setPrefHeight(150);
         Button verify = new Button("Mark verified");
         Button rejectDoc = new Button("Mark rejected");
@@ -107,7 +107,7 @@ public class ReviewWindow {
         rejectDoc.setOnAction(e -> setDocStatus("REJECTED"));
 
         ListView<String> history = new ListView<>();
-        for (AuditEntry h : details.history()) {
+        for (AuditEntry h : details.getHistory()) {
             history.getItems().add(h.describe());
         }
         history.setPrefHeight(110);
@@ -155,20 +155,19 @@ public class ReviewWindow {
         stage.setScene(scene);
         stage.setOnHidden(e -> afterDecision.run());
         stage.show();
-        return stage;
     }
 
     private void setDocStatus(String status) {
         CitizenDocument d = docs.getSelectionModel().getSelectedItem();
         try {
             citizens.setDocumentStatus(d.getId(), status);
-            docs.setItems(FXCollections.observableArrayList(citizens.documentsOf(details.applicant().getId())));
+            docs.setItems(FXCollections.observableArrayList(citizens.documentsOf(details.getApplicant().getId())));
         } catch (GsmsException e) {
             AlertHelper.showError(e);
         }
     }
 
-    public void approve(boolean disburseNow) {
+    private void approve(boolean disburseNow) {
         try {
             Application done = apps.approve(applicationId, remarks.getText(), disburseNow);
             AlertHelper.info(done.getStatus() == ApplicationStatus.DISBURSED ? "Approved and paid" : "Approved",
@@ -182,7 +181,7 @@ public class ReviewWindow {
         }
     }
 
-    public void reject() {
+    private void reject() {
         try {
             apps.reject(applicationId, remarks.getText());
             AlertHelper.info("Rejected", "Application #" + applicationId + " was rejected. The citizen can see your reason.");
@@ -190,13 +189,5 @@ public class ReviewWindow {
         } catch (GsmsException e) {
             AlertHelper.showError(e);
         }
-    }
-
-    public Stage getStage() {
-        return stage;
-    }
-
-    public TextArea getRemarks() {
-        return remarks;
     }
 }

@@ -6,14 +6,13 @@ import com.gsms.service.ReportService;
 import com.gsms.ui.common.Ui;
 import com.gsms.util.Fmt;
 import javafx.scene.Node;
-import javafx.scene.chart.BarChart;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
+import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 
 import java.util.Map;
 
+/** First admin page: totals across the whole system and how many applications are in each status. */
 public class AdminHomeScreen {
 
     public Node build() throws GsmsException {
@@ -27,21 +26,19 @@ public class AdminHomeScreen {
         }
         stats.getChildren().add(Ui.statCard("Paid out", Fmt.money(reports.totalDisbursed())));
 
-        CategoryAxis x = new CategoryAxis();
-        NumberAxis y = new NumberAxis();
-        y.setLabel("Applications");
-        BarChart<String, Number> chart = new BarChart<>(x, y);
-        chart.setTitle("Applications by status");
-        chart.setLegendVisible(false);
-        chart.setAnimated(false);
-        chart.setPrefHeight(340);
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        GridPane grid = new GridPane();
+        grid.setHgap(40);
+        grid.setVgap(8);
+        int row = 0;
         for (Map.Entry<ApplicationStatus, Integer> e : status.entrySet()) {
-            series.getData().add(new XYChart.Data<>(e.getKey().label(), e.getValue()));
+            Label name = new Label(e.getKey().label());
+            name.getStyleClass().add("status-" + e.getKey().name());
+            grid.add(name, 0, row);
+            grid.add(new Label(String.valueOf(e.getValue())), 1, row);
+            row++;
         }
-        chart.getData().add(series);
 
         return Ui.page("Administrator overview", "System-wide figures. Use the menu to manage schemes, officers and citizens.",
-                stats, Ui.card(chart));
+                stats, Ui.card(Ui.sectionTitle("Applications by status"), grid));
     }
 }

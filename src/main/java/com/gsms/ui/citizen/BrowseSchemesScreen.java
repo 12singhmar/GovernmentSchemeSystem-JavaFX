@@ -113,16 +113,11 @@ public class BrowseSchemesScreen {
         });
     }
 
-    public void openDetails(Scheme s) {
+    private void openDetails(Scheme s) {
         try {
             new SchemeDetailsWindow(s, () -> shell.open("My Applications")).show();
         } catch (GsmsException e) {
             AlertHelper.showError(e);
         }
-    }
-
-    /** For the screenshot tour. */
-    public TableView<Scheme> getTable() {
-        return table;
     }
 }

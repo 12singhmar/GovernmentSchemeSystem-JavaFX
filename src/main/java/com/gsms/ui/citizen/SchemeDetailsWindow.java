@@ -32,7 +32,7 @@ public class SchemeDetailsWindow {
         this.afterApply = afterApply;
     }
 
-    public Stage show() throws GsmsException {
+    public void show() throws GsmsException {
         EligibilityResult result = apps.checkMyEligibility(scheme.getId());
 
         GridPane info = Ui.form();
@@ -92,11 +92,10 @@ public class SchemeDetailsWindow {
         Navigator.applyStyles(scene);
         stage.setScene(scene);
         stage.show();
-        return stage;
     }
 
-    /** Ineligible or duplicate attempts are still sent, so the service's exception is shown to the user. */
-    public void apply() {
+    // Apply is not disabled for ineligible citizens: the service throws NotEligibleException and we show it.
+    private void apply() {
         try {
             Application a = apps.apply(scheme.getId(), remarks.getText());
             AlertHelper.info("Application submitted",
@@ -107,9 +106,5 @@ public class SchemeDetailsWindow {
         } catch (GsmsException e) {
             AlertHelper.showError(e);
         }
-    }
-
-    public Stage getStage() {
-        return stage;
     }
 }

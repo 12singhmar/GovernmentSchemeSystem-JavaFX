@@ -1,10 +1,7 @@
 package com.gsms.service;
 
-import com.gsms.dao.EligibilityRuleDAO;
-import com.gsms.dao.FundDAO;
 import com.gsms.dao.SchemeDAO;
 import com.gsms.exception.GsmsException;
-import com.gsms.model.FundPool;
 import com.gsms.model.Scheme;
 import com.gsms.util.ConfigLoader;
 import com.gsms.util.LoggerUtil;
@@ -22,12 +19,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.logging.Logger;
 
 /**
- * Backs up scheme configuration (schemes, eligibility rules, budgets) with Java serialization,
- * and can restore it. Applications and payments are not touched by a restore.
+ * Saves all schemes (with their rules and budgets) to a file using Java serialization,
+ * and reads such a file back so the admin can see what it contains.
  */
 public class BackupService {
 
@@ -35,8 +31,6 @@ public class BackupService {
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
     private final SchemeDAO schemeDAO = new SchemeDAO();
-    private final EligibilityRuleDAO ruleDAO = new EligibilityRuleDAO();
-    private final FundDAO fundDAO = new FundDAO();
 
     public File backupFolder() {
         return new File(ConfigLoader.get("backup.dir", "backups"));
@@ -48,6 +42,7 @@ public class BackupService {
         LocalDateTime now = LocalDateTime.now();
         SchemeBackup backup = new SchemeBackup(now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
                 Session.getUsername(), new ArrayList<>(schemes));
+
         File folder = backupFolder();
         folder.mkdirs();
         File file = new File(folder, "schemes-" + now.format(STAMP) + ".ser");
@@ -74,38 +69,5 @@ public class BackupService {
         } catch (IOException | ClassNotFoundException | ClassCastException e) {
             throw new GsmsException("Could not read backup " + file.getName() + ": " + e.getMessage(), e);
         }
-    }
-
-    /**
-     * Puts back each scheme's details, rule and budget, matching by scheme id, in one transaction.
-     * A budget lower than what has already been paid out is raised to that amount.
-     * @return how many schemes were restored
-     */
-    public int restore(SchemeBackup backup) throws GsmsException {
-        Session.requireAdmin();
-        int restored = Transaction.run("restore backup", con -> {
-            int n = 0;
-            for (Scheme s : backup.getSchemes()) {
-                if (schemeDAO.findById(con, s.getId()).isEmpty()) {
-                    continue; // deleted since the backup; skip rather than recreate with a new id
-                }
-                schemeDAO.update(con, s);
-                if (s.getRule() != null) {
-                    ruleDAO.save(con, s.getRule());
-                }
-                if (s.getFundPool() != null) {
-                    FundPool pool = s.getFundPool();
-                    Optional<FundPool> current = fundDAO.findByScheme(con, s.getId());
-                    if (current.isPresent() && pool.getTotalBudget() < current.get().getDisbursedAmount()) {
-                        pool.setTotalBudget(current.get().getDisbursedAmount());
-                    }
-                    fundDAO.saveBudget(con, pool);
-                }
-                n++;
-            }
-            return n;
-        });
-        LOG.info("Restored " + restored + " schemes from backup of " + backup.getCreatedAt() + " by " + Session.getUsername());
-        return restored;
     }
 }

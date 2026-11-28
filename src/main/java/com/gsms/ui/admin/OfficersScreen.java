@@ -89,8 +89,14 @@ public class OfficersScreen {
         name.setText(o == null ? "" : o.getFullName());
         code.setText(o == null ? "" : o.getEmployeeCode());
         code.setDisable(o != null);   // the code is also the username
-        department.setValue(o == null ? null : department.getItems().stream()
-                .filter(d -> d.getId() == o.getDepartmentId()).findFirst().orElse(null));
+        department.setValue(null);
+        if (o != null) {
+            for (Department d : department.getItems()) {
+                if (d.getId() == o.getDepartmentId()) {
+                    department.setValue(d);
+                }
+            }
+        }
         designation.setText(o == null ? "" : o.getDesignation());
         district.setText(o == null ? "" : o.getAssignedDistrict());
         state.setText(o == null ? "" : o.getAssignedState());
