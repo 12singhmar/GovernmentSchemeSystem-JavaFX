@@ -91,17 +91,4 @@ class AdminAndFilesTest extends TestDb {
         assertEquals(t.getRows().size() + 1, lines.size());
         assertTrue(Files.readString(txt.toPath()).contains("FUND USAGE"));
     }
-
-    @Test
-    void backupWritesAndReadsBack() throws Exception {
-        loginAs("admin");
-        BackupService backups = new BackupService();
-        File file = backups.backupSchemes();
-        assertTrue(file.exists());
-        SchemeBackup read = backups.read(file);
-        assertEquals(10, read.getSchemes().size());
-        assertEquals("admin", read.getCreatedBy());
-        Scheme first = read.getSchemes().get(0);
-        assertTrue(first.getRule() != null && first.getFundPool() != null);   // rule and pool are saved too
-    }
 }

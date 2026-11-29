@@ -18,7 +18,6 @@ abstract class TestDb {
     static {
         System.setProperty("db.path", "target/test-db/service-test.db");
         System.setProperty("log.file", "target/test.log");
-        System.setProperty("backup.dir", "target/test-backups");
     }
 
     @BeforeEach

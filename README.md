@@ -47,7 +47,7 @@ src/main/java/com/gsms/
                    Application, ApplicationStatus, Disbursement, AuditEntry, CitizenDocument, ...
   dao/             BaseDAO<T>, JdbcDAO (PreparedStatement helpers) and one DAO per table
   service/         AuthService, EligibilityService, ApplicationService, DisbursementService,
-                   AdminService, ReportService, BackupService, Transaction (commit / rollback)
+                   AdminService, ReportService, Transaction (commit / rollback)
   exception/       GsmsException -> NotEligible, DuplicateApplication, InsufficientFund,
                    InvalidLogin, Validation, InvalidOperation, DataAccess
   ui/              LoginView, RegisterView, common/, citizen/, officer/, admin/

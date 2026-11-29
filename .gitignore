@@ -4,7 +4,6 @@ data/*.db
 .idea/
 *.iml
 exports/
-backups/
 docs/screenshots/*.tmp
 
 # Personal documents (report, study guide, screenshots): kept local only

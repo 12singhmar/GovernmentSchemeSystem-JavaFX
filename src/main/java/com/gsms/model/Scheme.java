@@ -1,12 +1,9 @@
 package com.gsms.model;
 
-import java.io.Serializable;
 import java.time.LocalDate;
 
-/** A government scheme, optionally carrying its eligibility rule and fund pool (used by backups). */
-public class Scheme implements Serializable {
-
-    private static final long serialVersionUID = 1L;
+/** A government scheme, together with its eligibility rule and fund pool. */
+public class Scheme {
 
     private int id;
     private String name;

@@ -16,8 +16,7 @@ public class AdminDashboard {
                 .page("Citizens", () -> new CitizensScreen().build())
                 .section("Monitor")
                 .page("Audit Log", () -> new AuditLogScreen().build())
-                .page("Reports", () -> new ReportsScreen().build())
-                .page("Export & Backup", () -> new BackupScreen().build());
+                .page("Reports", () -> new ReportsScreen().build());
         return shell.openFirst();
     }
 }

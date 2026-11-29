@@ -1,11 +1,8 @@
 package com.gsms.model;
 
-import java.io.Serializable;
 import java.time.LocalDate;
 
-public class FundPool implements Serializable {
-
-    private static final long serialVersionUID = 1L;
+public class FundPool {
 
     private int poolId;
     private int schemeId;
