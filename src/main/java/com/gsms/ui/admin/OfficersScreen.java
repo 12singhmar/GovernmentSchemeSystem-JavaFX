@@ -76,7 +76,7 @@ public class OfficersScreen {
         reset.setOnAction(e -> resetPassword());
 
         load(null);
-        return Ui.page("Manage Officers", "A new officer's login username is their employee code in lower case.",
+        return Ui.page("Officers", null,
                 table, Ui.card(Ui.sectionTitle("Officer details"), form, Ui.row(newBtn, save, reset)));
     }
 

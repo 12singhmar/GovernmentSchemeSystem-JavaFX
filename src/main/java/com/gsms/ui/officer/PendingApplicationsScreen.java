@@ -43,18 +43,18 @@ public class PendingApplicationsScreen {
         scheme.getItems().add("All schemes");
         scheme.getItems().addAll(schemeNames);
         scheme.setValue("All schemes");
-        TextField search = Ui.field("Search applicant name or #id");
+        TextField search = Ui.field("Applicant name or reference");
         search.setPrefWidth(240);
         Runnable filter = () -> {
             String t = search.getText() == null ? "" : search.getText().trim().toLowerCase();
             filtered.setPredicate(a -> ("All schemes".equals(scheme.getValue()) || a.getSchemeName().equals(scheme.getValue()))
-                    && (t.isEmpty() || a.getCitizenName().toLowerCase().contains(t) || String.valueOf(a.getId()).equals(t)));
+                    && (t.isEmpty() || a.getCitizenName().toLowerCase().contains(t) || a.getReferenceNo().toLowerCase().contains(t)));
         };
         scheme.setOnAction(e -> filter.run());
         search.textProperty().addListener((o, a, b) -> filter.run());
 
         table = Ui.table("Nothing is waiting for review.");
-        table.getColumns().add(Ui.col("#", Application::getId, 50));
+        table.getColumns().add(Ui.col("Reference", Application::getReferenceNo, 155));
         table.getColumns().add(Ui.col("Priority", a -> (int) a.getPriorityScore(), 70));
         table.getColumns().add(Ui.col("Applicant", Application::getCitizenName, 190));
         table.getColumns().add(Ui.col("Scheme", Application::getSchemeName, 220));
@@ -72,12 +72,12 @@ public class PendingApplicationsScreen {
             return row;
         });
 
-        Button review = Ui.button("Review selected", "primary");
+        Button review = Ui.button("Review", "primary");
         review.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         review.setOnAction(e -> openReview(table.getSelectionModel().getSelectedItem()));
 
         return Ui.page("Pending Applications",
-                pending.size() + " application(s) waiting. Sorted by priority score (low income, SC/ST/OBC, rural and senior applicants first).",
+                "Highest priority first.",
                 Ui.row(search, scheme), table, Ui.row(review));
     }
 

@@ -2,8 +2,9 @@ package com.gsms.ui;
 
 import com.gsms.exception.GsmsException;
 import com.gsms.service.AuthService;
-import com.gsms.util.ConfigLoader;
+import com.gsms.ui.common.Ui;
 import com.gsms.util.Navigator;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -11,7 +12,8 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 /** One login screen for all three roles; the account's role decides which dashboard opens. */
@@ -24,43 +26,39 @@ public class LoginView {
     private Label error;
 
     public Parent build() {
-        Label title = new Label(ConfigLoader.get("app.title", "GSMS"));
-        title.getStyleClass().add("login-title");
-        title.setWrapText(true);
-        Label subtitle = new Label("Sign in as a citizen, officer or administrator");
-        subtitle.getStyleClass().add("muted");
+        Label heading = new Label("Sign in");
+        heading.getStyleClass().add("login-heading");
+        Label hint = new Label("Citizens, officers and administrators use the same sign-in.");
+        hint.getStyleClass().add("muted");
 
         username = new TextField();
-        username.setPromptText("Username");
-        username.setId("login-username");
         password = new PasswordField();
-        password.setPromptText("Password");
-        password.setId("login-password");
         error = new Label();
         error.getStyleClass().add("error-text");
         error.setWrapText(true);
 
-        Button login = new Button("Login");
+        Button login = new Button("Sign in");
         login.getStyleClass().add("primary");
         login.setDefaultButton(true);
-        login.setMaxWidth(Double.MAX_VALUE);
         login.setOnAction(e -> attemptLogin());
 
-        Hyperlink register = new Hyperlink("New here? Register as Citizen");
+        Hyperlink register = new Hyperlink("New citizen? Register");
         register.setOnAction(e -> Navigator.showRegister());
 
-        Label hint = new Label("Demo logins: admin / admin123   •   emp003 / officer123   •   ramu / citizen123");
-        hint.getStyleClass().add("hint");
-        hint.setWrapText(true);
+        VBox form = new VBox(heading, hint, new Label("Username"), username, new Label("Password"), password,
+                error, new HBox(14, login, register));
+        ((HBox) form.getChildren().get(form.getChildren().size() - 1)).setAlignment(Pos.CENTER_LEFT);
+        form.getStyleClass().add("login-form");
+        form.setMaxWidth(380);
+        form.setMaxHeight(VBox.USE_PREF_SIZE);
 
-        VBox card = new VBox(title, subtitle, username, password, error, login, register, hint);
-        card.getStyleClass().add("login-card");
-        card.setMaxWidth(400);
-        card.setMaxHeight(VBox.USE_PREF_SIZE);
-        card.setAlignment(Pos.CENTER_LEFT);
+        VBox centre = new VBox(form);
+        centre.setPadding(new Insets(60, 0, 0, 90));
 
-        StackPane root = new StackPane(card);
-        root.getStyleClass().add("login-bg");
+        BorderPane root = new BorderPane();
+        root.getStyleClass().add("login-page");
+        root.setTop(Ui.masthead());
+        root.setCenter(centre);
         return root;
     }
 

@@ -1,91 +1,148 @@
-/* GSMS look: navy header, light sidebar, white cards. */
+/*
+ * GSMS stylesheet.
+ * Look: a plain government-service portal. White masthead with a thin tricolour strip,
+ * flat 1px borders, one blue for actions, and colours that are used only for meaning:
+ *   grey = submitted, amber = under review, blue = approved, green = disbursed / met, red = rejected / not met.
+ */
 .root {
-    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
     -fx-font-size: 13px;
-    -fx-background-color: #f4f6f9;
+    -fx-background-color: #f4f4f1;
+    -fx-text-fill: #1f1f1f;
 }
 
-.header {
-    -fx-background-color: #1f3a5f;
-    -fx-padding: 10 16 10 16;
-    -fx-spacing: 12;
+/* ---------- masthead and tricolour strip ---------- */
+.strip-saffron { -fx-background-color: #ff9933; -fx-min-height: 4px; -fx-pref-height: 4px; }
+.strip-white   { -fx-background-color: #ecebe6; -fx-min-height: 4px; -fx-pref-height: 4px; }
+.strip-green   { -fx-background-color: #138808; -fx-min-height: 4px; -fx-pref-height: 4px; }
+
+.masthead {
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #d0d0cc transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 10 18 10 18;
+    -fx-spacing: 14;
     -fx-alignment: center-left;
 }
-.header .label { -fx-text-fill: white; }
-.app-title { -fx-font-size: 16px; -fx-font-weight: bold; }
-.header-user { -fx-font-size: 13px; -fx-opacity: 0.9; }
-.header .button {
-    -fx-background-color: rgba(255,255,255,0.15);
-    -fx-text-fill: white;
-    -fx-background-radius: 5;
-}
-.header .button:hover { -fx-background-color: rgba(255,255,255,0.28); }
+.masthead-title { -fx-font-size: 16px; -fx-font-weight: bold; }
+.masthead-sub { -fx-font-size: 12px; -fx-text-fill: #5f6b7a; }
+.masthead-user { -fx-font-size: 13px; }
+.masthead-role { -fx-font-size: 12px; -fx-text-fill: #5f6b7a; }
 
+/* ---------- sidebar ---------- */
 .nav {
-    -fx-background-color: #e8edf3;
-    -fx-padding: 14 8 14 8;
-    -fx-spacing: 3;
-    -fx-pref-width: 215;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent #d0d0cc transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 12 0 12 0;
+    -fx-spacing: 1;
+    -fx-pref-width: 200;
 }
-.nav-section { -fx-font-size: 11px; -fx-text-fill: #667085; -fx-padding: 4 10 4 10; }
+.nav-section { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5f6b7a; -fx-padding: 10 16 4 16; }
 .nav-button {
     -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 3;
     -fx-alignment: center-left;
     -fx-pref-width: 199;
-    -fx-padding: 8 12 8 12;
-    -fx-background-radius: 6;
-    -fx-text-fill: #1d2939;
+    -fx-padding: 7 16 7 13;
+    -fx-text-fill: #1f1f1f;
 }
-.nav-button:hover { -fx-background-color: #d5deea; }
-.nav-button:selected { -fx-background-color: #1f3a5f; -fx-text-fill: white; }
+.nav-button:hover { -fx-background-color: #f0f0ec; }
+.nav-button:selected {
+    -fx-background-color: #e8f0fa;
+    -fx-border-color: #0b5cab;
+    -fx-text-fill: #0b5cab;
+    -fx-font-weight: bold;
+}
 
-.content { -fx-padding: 18; -fx-spacing: 12; }
-.page-title { -fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f; }
-.section-title { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #344054; }
-.muted { -fx-text-fill: #667085; }
+/* ---------- pages ---------- */
+.page-scroll, .page-scroll > .viewport { -fx-background-color: #f4f4f1; -fx-background: #f4f4f1; }
+.content { -fx-padding: 18 22 18 22; -fx-spacing: 12; }
+.page-title { -fx-font-size: 18px; -fx-font-weight: bold; }
+.section-title { -fx-font-size: 14px; -fx-font-weight: bold; }
+.muted { -fx-text-fill: #5f6b7a; }
+.mono { -fx-font-family: "Consolas", monospace; }
 
 .card {
-    -fx-background-color: white;
-    -fx-background-radius: 8;
-    -fx-padding: 14;
-    -fx-effect: dropshadow(gaussian, rgba(16,24,40,0.10), 8, 0, 0, 1);
+    -fx-background-color: #ffffff;
+    -fx-border-color: #d0d0cc;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 12 14 12 14;
 }
-.stat-number { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f; }
-.stat-label { -fx-text-fill: #667085; }
 
-.ok { -fx-text-fill: #1a7f37; -fx-font-weight: bold; }
-.bad { -fx-text-fill: #b42318; -fx-font-weight: bold; }
-.warn { -fx-text-fill: #b54708; -fx-font-weight: bold; }
-.eligible-box { -fx-background-color: #ecfdf3; -fx-background-radius: 6; -fx-padding: 10; }
-.ineligible-box { -fx-background-color: #fef3f2; -fx-background-radius: 6; -fx-padding: 10; }
+/* compact "label: value" summary used on the overview pages */
+.summary-row { -fx-background-color: #ffffff; -fx-border-color: #d0d0cc; -fx-border-radius: 4; -fx-background-radius: 4; }
+.summary-item { -fx-padding: 8 18 8 14; -fx-spacing: 2; -fx-border-color: transparent #e2e2de transparent transparent; -fx-border-width: 0 1 0 0; }
+.summary-value { -fx-font-size: 17px; -fx-font-weight: bold; }
+.summary-label { -fx-font-size: 12px; -fx-text-fill: #5f6b7a; }
 
-.status-SUBMITTED { -fx-text-fill: #475467; -fx-font-weight: bold; }
-.status-UNDER_REVIEW { -fx-text-fill: #b54708; -fx-font-weight: bold; }
-.status-APPROVED { -fx-text-fill: #175cd3; -fx-font-weight: bold; }
-.status-REJECTED { -fx-text-fill: #b42318; -fx-font-weight: bold; }
-.status-DISBURSED { -fx-text-fill: #1a7f37; -fx-font-weight: bold; }
-.table-view:focused .table-row-cell:selected .status-SUBMITTED,
-.table-view:focused .table-row-cell:selected .status-UNDER_REVIEW,
-.table-view:focused .table-row-cell:selected .status-APPROVED,
-.table-view:focused .table-row-cell:selected .status-REJECTED,
-.table-view:focused .table-row-cell:selected .status-DISBURSED { -fx-text-fill: white; }
-
-.button.primary { -fx-background-color: #1f3a5f; -fx-text-fill: white; -fx-background-radius: 5; }
-.button.primary:hover { -fx-background-color: #2b4f80; }
-.button.success { -fx-background-color: #1a7f37; -fx-text-fill: white; -fx-background-radius: 5; }
-.button.danger { -fx-background-color: #b42318; -fx-text-fill: white; -fx-background-radius: 5; }
-
-.login-bg { -fx-background-color: linear-gradient(to bottom right, #1f3a5f, #3b6ea5); }
-.login-card {
-    -fx-background-color: white;
-    -fx-background-radius: 12;
-    -fx-padding: 30;
-    -fx-spacing: 12;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 18, 0, 0, 4);
+/* ---------- buttons and inputs ---------- */
+.button {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #b9b9b4;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+    -fx-padding: 5 12 5 12;
 }
-.login-title { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f; }
-.error-text { -fx-text-fill: #b42318; }
-.hint { -fx-font-size: 11px; -fx-text-fill: #667085; }
+.button:hover { -fx-background-color: #f0f0ec; }
+.button.primary { -fx-background-color: #0b5cab; -fx-border-color: #0b5cab; -fx-text-fill: white; }
+.button.primary:hover { -fx-background-color: #094c8e; }
+.button.success { -fx-background-color: #1e7b34; -fx-border-color: #1e7b34; -fx-text-fill: white; }
+.button.danger { -fx-background-color: #ffffff; -fx-border-color: #b3261e; -fx-text-fill: #b3261e; }
+.button.danger:hover { -fx-background-color: #fbefee; }
+.hyperlink { -fx-text-fill: #0b5cab; -fx-border-color: transparent; -fx-padding: 0; }
+.text-field, .password-field, .text-area, .combo-box, .date-picker { -fx-background-radius: 3; -fx-border-radius: 3; }
 
-.form-label { -fx-text-fill: #344054; }
-.table-view { -fx-background-radius: 6; }
+/* ---------- tables ---------- */
+.table-view { -fx-border-color: #d0d0cc; -fx-background-color: #ffffff; }
+.table-view .column-header, .table-view .filler { -fx-background-color: #eeeeea; -fx-border-color: transparent #d0d0cc #d0d0cc transparent; }
+.table-view .column-header .label { -fx-font-weight: bold; -fx-alignment: center-left; }
+.table-row-cell:selected { -fx-background-color: #dbe7f5; }
+.table-row-cell:selected .text { -fx-fill: #1f1f1f; }
+
+/* ---------- status labels (one colour per stage) ---------- */
+.status { -fx-padding: 1 7 1 7; -fx-background-radius: 3; -fx-font-size: 12px; }
+.status-SUBMITTED    { -fx-background-color: #eceef1; -fx-text-fill: #5f6b7a; }
+.status-UNDER_REVIEW { -fx-background-color: #fbf0df; -fx-text-fill: #a15c00; }
+.status-APPROVED     { -fx-background-color: #e6eff9; -fx-text-fill: #0b5cab; }
+.status-DISBURSED    { -fx-background-color: #e6f2e9; -fx-text-fill: #1e7b34; }
+.status-REJECTED     { -fx-background-color: #fbe9e7; -fx-text-fill: #b3261e; }
+
+.ok { -fx-text-fill: #1e7b34; -fx-font-weight: bold; }
+.bad { -fx-text-fill: #b3261e; -fx-font-weight: bold; }
+.warn { -fx-text-fill: #a15c00; -fx-font-weight: bold; }
+
+/* ---------- application tracker ---------- */
+.tracker { -fx-spacing: 6; }
+.step { -fx-spacing: 2; -fx-padding: 5 0 0 0; -fx-border-width: 3 0 0 0; -fx-border-color: #d0d0cc transparent transparent transparent; }
+.step-done    { -fx-border-color: #1e7b34 transparent transparent transparent; }
+.step-current { -fx-border-color: #a15c00 transparent transparent transparent; }
+.step-rejected{ -fx-border-color: #b3261e transparent transparent transparent; }
+.step-title { -fx-font-weight: bold; }
+.step-meta { -fx-font-size: 12px; -fx-text-fill: #5f6b7a; }
+.step-todo .step-title, .step-todo .step-meta { -fx-text-fill: #8a8f98; -fx-font-weight: normal; }
+
+/* ---------- eligibility, rule by rule ---------- */
+.rule-grid { -fx-border-color: #d0d0cc; -fx-background-color: #ffffff; }
+.rule-head { -fx-background-color: #eeeeea; -fx-font-weight: bold; -fx-padding: 5 8 5 8; }
+.rule-cell { -fx-padding: 5 8 5 8; -fx-border-color: #ececea transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+.verdict-yes { -fx-background-color: #eef6ef; -fx-border-color: transparent transparent transparent #1e7b34; -fx-border-width: 0 0 0 4; -fx-padding: 8 12 8 12; }
+.verdict-no  { -fx-background-color: #fbefee; -fx-border-color: transparent transparent transparent #b3261e; -fx-border-width: 0 0 0 4; -fx-padding: 8 12 8 12; }
+
+/* ---------- login ---------- */
+.login-page { -fx-background-color: #f4f4f1; }
+.login-form {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #d0d0cc;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 22 26 22 26;
+    -fx-spacing: 8;
+}
+.login-heading { -fx-font-size: 17px; -fx-font-weight: bold; }
+.error-text { -fx-text-fill: #b3261e; }
+.form-label { -fx-text-fill: #1f1f1f; }

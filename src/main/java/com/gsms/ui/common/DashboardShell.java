@@ -3,12 +3,13 @@ package com.gsms.ui.common;
 import com.gsms.exception.GsmsException;
 import com.gsms.service.AuthService;
 import com.gsms.util.AlertHelper;
-import com.gsms.util.ConfigLoader;
 import com.gsms.util.LoggerUtil;
 import com.gsms.util.Navigator;
 import com.gsms.util.Session;
 import javafx.scene.Node;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
@@ -45,23 +46,23 @@ public class DashboardShell {
     private String current;
 
     public DashboardShell(String roleTitle) {
-        Label title = new Label(ConfigLoader.get("app.title", "GSMS"));
-        title.getStyleClass().add("app-title");
-        Label role = new Label("  |  " + roleTitle);
-        Label user = new Label(Session.getProfile().getFullName() + "  (" + Session.getUsername() + ")");
-        user.getStyleClass().add("header-user");
-        Button password = new Button("Change password");
+        // right side of the masthead: who is logged in, and the account links
+        Label user = new Label(Session.getProfile().getFullName());
+        user.getStyleClass().add("masthead-user");
+        Label role = new Label(roleTitle + " (" + Session.getUsername() + ")");
+        role.getStyleClass().add("masthead-role");
+        VBox who = new VBox(user, role);
+        who.setAlignment(Pos.CENTER_RIGHT);
+        Hyperlink password = new Hyperlink("Change password");
         password.setOnAction(e -> ChangePasswordDialog.show());
         Button logout = new Button("Logout");
         logout.setOnAction(e -> {
             new AuthService().logout();
             Navigator.showLogin();
         });
-        HBox header = new HBox(title, role, Ui.spacer(), user, password, logout);
-        header.getStyleClass().add("header");
 
         nav.getStyleClass().add("nav");
-        root.setTop(header);
+        root.setTop(Ui.masthead(who, password, logout));
         root.setLeft(nav);
     }
 
@@ -70,7 +71,7 @@ public class DashboardShell {
     }
 
     public DashboardShell section(String text) {
-        Label l = new Label(text.toUpperCase());
+        Label l = new Label(text);
         l.getStyleClass().add("nav-section");
         nav.getChildren().add(l);
         return this;
@@ -100,7 +101,7 @@ public class DashboardShell {
             ScrollPane scroll = new ScrollPane(content);
             scroll.setFitToWidth(true);
             scroll.setFitToHeight(true);
-            scroll.setStyle("-fx-background-color: transparent; -fx-background: #f4f6f9;");
+            scroll.getStyleClass().add("page-scroll");
             root.setCenter(scroll);
         } catch (GsmsException e) {
             AlertHelper.showError(e);

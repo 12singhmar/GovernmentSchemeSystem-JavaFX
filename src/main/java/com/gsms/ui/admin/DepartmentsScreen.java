@@ -57,7 +57,7 @@ public class DepartmentsScreen {
         editor.setPrefWidth(380);
         HBox body = new HBox(14, table, editor);
         HBox.setHgrow(table, Priority.ALWAYS);
-        return Ui.page("Departments", "Departments own schemes; officers review applications for their department's schemes.", body);
+        return Ui.page("Departments", null, body);
     }
 
     private void reload() throws GsmsException {

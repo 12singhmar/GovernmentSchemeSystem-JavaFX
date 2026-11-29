@@ -30,31 +30,31 @@ public final class AlertHelper {
     }
 
     public static void warning(String header, String message) {
-        show(Alert.AlertType.WARNING, "Check this", header, message);
+        show(Alert.AlertType.WARNING, "Warning", header, message);
     }
 
     public static void error(String header, String message) {
-        show(Alert.AlertType.ERROR, "Something went wrong", header, message);
+        show(Alert.AlertType.ERROR, "Error", header, message);
     }
 
     /** Picks a header and a readable body for each exception type. */
     public static void showError(GsmsException e) {
         if (e instanceof ValidationException) {
-            show(Alert.AlertType.WARNING, "Please fix the form", "Please fix the following:",
+            show(Alert.AlertType.WARNING, "Check the form", "Please correct these fields:",
                     bullets(((ValidationException) e).getErrors()));
         } else if (e instanceof NotEligibleException) {
-            show(Alert.AlertType.WARNING, "Not eligible", "You do not meet this scheme's rules:",
+            show(Alert.AlertType.WARNING, "Not eligible", "Rules not met:",
                     bullets(((NotEligibleException) e).getReasons()));
         } else if (e instanceof DuplicateApplicationException) {
             show(Alert.AlertType.WARNING, "Already applied", "Duplicate application", e.getMessage());
         } else if (e instanceof InsufficientFundException) {
-            show(Alert.AlertType.ERROR, "Insufficient funds", "The fund pool cannot cover this payment",
-                    e.getMessage() + "\n\nNothing was changed. Ask the administrator to increase the budget.");
+            show(Alert.AlertType.ERROR, "Insufficient funds", "Not enough money left in this scheme's budget",
+                    e.getMessage() + "\nNothing was saved.");
         } else if (e instanceof InvalidLoginException) {
-            show(Alert.AlertType.ERROR, "Login failed", "Could not log in", e.getMessage());
+            show(Alert.AlertType.ERROR, "Sign in failed", "Could not sign in", e.getMessage());
         } else if (e instanceof DataAccessException) {
             LOG.log(Level.WARNING, "Database error shown to user", e);
-            show(Alert.AlertType.ERROR, "Database error", "The operation was cancelled and rolled back",
+            show(Alert.AlertType.ERROR, "Database error", "Nothing was saved",
                     e.getMessage());
         } else {
             show(Alert.AlertType.WARNING, "Not allowed", "This action cannot be completed", e.getMessage());
@@ -62,7 +62,7 @@ public final class AlertHelper {
     }
 
     public static boolean confirm(String header, String message) {
-        Alert alert = build(Alert.AlertType.CONFIRMATION, "Please confirm", header, message);
+        Alert alert = build(Alert.AlertType.CONFIRMATION, "Confirm", header, message);
         Optional<ButtonType> answer = alert.showAndWait();
         return answer.isPresent() && answer.get() == ButtonType.OK;
     }
@@ -70,7 +70,7 @@ public final class AlertHelper {
     private static String bullets(List<String> lines) {
         StringBuilder sb = new StringBuilder();
         for (String line : lines) {
-            sb.append("•  ").append(line).append('\n');
+            sb.append("- ").append(line).append('\n');
         }
         return sb.toString().trim();
     }

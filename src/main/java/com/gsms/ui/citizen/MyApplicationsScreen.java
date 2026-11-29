@@ -12,6 +12,9 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.VBox;
+
+import java.util.List;
 
 /** Status tracking: the citizen's applications, with the full history of the selected one. */
 public class MyApplicationsScreen {
@@ -20,25 +23,28 @@ public class MyApplicationsScreen {
 
     public Node build() throws GsmsException {
         TableView<Application> table = Ui.table("You have not applied for any scheme yet.");
-        table.getColumns().add(Ui.col("#", Application::getId, 50));
+        table.getColumns().add(Ui.col("Reference", Application::getReferenceNo, 155));
         table.getColumns().add(Ui.col("Scheme", Application::getSchemeName, 210));
         table.getColumns().add(Ui.col("Applied on", a -> Fmt.date(a.getApplyDate()), 100));
         table.getColumns().add(Ui.statusCol(Application::getStatus));
         table.getColumns().add(Ui.col("Benefit", a -> Fmt.money(a.getBenefitAmount()), 110));
         table.getColumns().add(Ui.col("Decided on", a -> Fmt.date(a.getDecisionDate()), 100));
         table.getColumns().add(Ui.col("Officer", Application::getOfficerName, 150));
-        table.getColumns().add(Ui.col("Reason / remarks",
-                a -> a.getRejectionReason() != null ? a.getRejectionReason() : a.getRemarks(), 220));
+        table.getColumns().add(Ui.col("Reason / remarks", MyApplicationsScreen::note, 220));
         table.setItems(FXCollections.observableArrayList(apps.myApplications()));
 
+        VBox trackerBox = new VBox();
         ListView<String> history = new ListView<>();
-        history.setPrefHeight(150);
+        history.setPrefHeight(130);
         history.setPlaceholder(new Label("Select an application to see its history."));
         table.getSelectionModel().selectedItemProperty().addListener((o, old, sel) -> {
             history.getItems().clear();
+            trackerBox.getChildren().clear();
             if (sel != null) {
                 try {
-                    for (AuditEntry e : apps.history(sel.getId())) {
+                    List<AuditEntry> entries = apps.history(sel.getId());
+                    trackerBox.getChildren().add(Ui.tracker(sel.getStatus(), entries));
+                    for (AuditEntry e : entries) {
                         history.getItems().add(e.describe());
                     }
                 } catch (GsmsException e) {
@@ -49,7 +55,15 @@ public class MyApplicationsScreen {
         if (!table.getItems().isEmpty()) {
             table.getSelectionModel().selectFirst();
         }
-        return Ui.page("My Applications", "Submitted → Under review → Approved → Disbursed (or Rejected with a reason).",
-                table, Ui.sectionTitle("History of the selected application"), history);
+        return Ui.page("My Applications", null,
+                table, Ui.sectionTitle("Progress"), trackerBox, Ui.sectionTitle("History"), history);
+    }
+
+    /** The rejection reason, or the citizen's own note. The seed's default "Self-applied" is not worth showing. */
+    private static String note(Application a) {
+        if (a.getRejectionReason() != null) {
+            return a.getRejectionReason();
+        }
+        return a.getRemarks() == null || a.getRemarks().equalsIgnoreCase("Self-applied") ? "" : a.getRemarks();
     }
 }

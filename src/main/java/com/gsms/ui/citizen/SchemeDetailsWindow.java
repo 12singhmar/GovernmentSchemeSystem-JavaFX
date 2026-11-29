@@ -43,34 +43,18 @@ public class SchemeDetailsWindow {
         Ui.addRow(info, "Closes", new Label(scheme.getEndDate() == null ? "Open-ended" : Fmt.date(scheme.getEndDate())));
         Ui.addRow(info, "Benefit", new Label(Fmt.money(scheme.getBaseBenefitAmount()) + " base, up to "
                 + Fmt.money(scheme.getMaxBenefitAmount())));
-        Label rules = new Label(scheme.getRule() == null ? "Not set" : scheme.getRule().describe());
-        rules.setWrapText(true);
-        Ui.addRow(info, "Who can apply", rules);
 
         Label description = new Label(scheme.getDescription());
         description.setWrapText(true);
 
-        VBox verdict = new VBox(4);
-        if (result.isEligible()) {
-            verdict.getStyleClass().add("eligible-box");
-            Label ok = new Label("✔  You are eligible for this scheme");
-            ok.getStyleClass().add("ok");
-            verdict.getChildren().addAll(ok,
-                    new Label("Estimated benefit if approved: " + Fmt.money(apps.estimateMyBenefit(scheme.getId()))));
-        } else {
-            verdict.getStyleClass().add("ineligible-box");
-            Label bad = new Label("✖  You are not eligible");
-            bad.getStyleClass().add("bad");
-            verdict.getChildren().add(bad);
-            for (String reason : result.getFailures()) {
-                Label l = new Label("•  " + reason);
-                l.setWrapText(true);
-                verdict.getChildren().add(l);
-            }
-        }
+        Label verdict = result.isEligible()
+                ? Ui.verdict(true, "You meet every rule. Estimated benefit if approved: "
+                        + Fmt.money(apps.estimateMyBenefit(scheme.getId())) + ".")
+                : Ui.verdict(false, "You do not meet " + result.getFailures().size()
+                        + (result.getFailures().size() == 1 ? " rule" : " rules") + " for this scheme.");
 
         remarks = new TextArea();
-        remarks.setPromptText("Optional note for the reviewing officer");
+        remarks.setPromptText("Note to officer (optional)");
         remarks.setPrefRowCount(3);
         remarks.setWrapText(true);
 
@@ -79,15 +63,16 @@ public class SchemeDetailsWindow {
         Button close = new Button("Close");
         close.setOnAction(e -> stage.close());
 
-        VBox root = new VBox(12, Ui.pageTitle(scheme.getName()), description, Ui.card(info), verdict,
+        VBox root = new VBox(12, Ui.pageTitle(scheme.getName()), description, Ui.card(info),
+                Ui.sectionTitle("Eligibility"), Ui.ruleTable(result), verdict,
                 Ui.sectionTitle("Apply"), remarks, Ui.row(apply, close));
         root.getStyleClass().add("content");
-        root.setPrefWidth(620);
+        root.setPrefWidth(680);
 
         stage = new Stage();
         stage.initOwner(Navigator.getStage());
         stage.initModality(Modality.WINDOW_MODAL);
-        stage.setTitle("Scheme details - " + scheme.getName());
+        stage.setTitle(scheme.getName());
         Scene scene = new Scene(root);
         Navigator.applyStyles(scene);
         stage.setScene(scene);
@@ -99,8 +84,7 @@ public class SchemeDetailsWindow {
         try {
             Application a = apps.apply(scheme.getId(), remarks.getText());
             AlertHelper.info("Application submitted",
-                    "Application #" + a.getId() + " for " + scheme.getName() + " has been submitted.\n"
-                            + "Priority score: " + (int) a.getPriorityScore() + ". You can track it under My Applications.");
+                    "Reference number " + a.getReferenceNo() + ".\nYou can follow it under My Applications.");
             stage.close();
             afterApply.run();
         } catch (GsmsException e) {

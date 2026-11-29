@@ -76,7 +76,7 @@ public class CitizensScreen {
         verify.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         toggle.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
 
-        return Ui.page("Manage Citizens", "Verify registrations and enable or disable citizen logins.",
+        return Ui.page("Citizens", null,
                 Ui.row(search, go, count), table, Ui.row(verify, toggle));
     }
 

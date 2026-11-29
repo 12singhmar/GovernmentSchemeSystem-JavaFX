@@ -25,6 +25,15 @@ public class Application {
     private String rejectionReason;
     private String remarks;
 
+    /** Reference shown to users instead of the database id, e.g. GSMS/2026/000149. */
+    public static String referenceFor(int year, int id) {
+        return String.format("GSMS/%d/%06d", year, id);
+    }
+
+    public String getReferenceNo() {
+        return referenceFor(applyDate == null ? java.time.LocalDate.now().getYear() : applyDate.getYear(), id);
+    }
+
     public int getId() { return id; }
     public void setId(int v) { this.id = v; }
     public int getCitizenId() { return citizenId; }

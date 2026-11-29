@@ -10,7 +10,7 @@ Needs JDK 21 or newer. Maven is bundled with IntelliJ (or install it separately)
 
 ```
 mvn javafx:run                      # start the app
-mvn test                            # 29 tests covering every business rule
+mvn test                            # 28 tests covering every business rule
 ```
 
 In IntelliJ: open the folder, then Maven > Plugins > javafx > `javafx:run`.

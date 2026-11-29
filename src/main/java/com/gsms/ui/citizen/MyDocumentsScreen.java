@@ -56,7 +56,7 @@ public class MyDocumentsScreen {
             }
         });
 
-        return Ui.page("My Documents", "Add the documents you hold. An officer marks them verified while reviewing your application.",
+        return Ui.page("My Documents", null,
                 Ui.card(Ui.sectionTitle("Add a document"), Ui.row(type, number, add)), table, Ui.row(remove));
     }
 

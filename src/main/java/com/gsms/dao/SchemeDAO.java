@@ -16,7 +16,7 @@ import java.util.Optional;
 public class SchemeDAO extends JdbcDAO implements BaseDAO<Scheme> {
 
     private static final String SELECT =
-            "SELECT s.*, d.department_name,"
+            "SELECT s.*, d.department_name, d.ministry,"
             + " r.rule_id, r.min_age, r.max_age, r.max_income, r.min_income, r.allowed_categories,"
             + " r.location_type AS rule_location, r.gender_restriction, r.min_land_acres,"
             + " p.pool_id, p.financial_year, p.total_budget, p.disbursed_amount, p.last_updated"
@@ -32,6 +32,7 @@ public class SchemeDAO extends JdbcDAO implements BaseDAO<Scheme> {
         s.setCode(rs.getString("scheme_code"));
         s.setDepartmentId(rs.getInt("department_id"));
         s.setDepartmentName(rs.getString("department_name"));
+        s.setCategory(rs.getString("ministry"));
         s.setSchemeType(rs.getString("scheme_type"));
         s.setDescription(rs.getString("description"));
         s.setLaunchDate(date(rs, "launch_date"));

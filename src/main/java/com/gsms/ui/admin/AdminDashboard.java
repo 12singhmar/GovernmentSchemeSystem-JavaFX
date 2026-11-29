@@ -6,7 +6,7 @@ public class AdminDashboard {
 
     public DashboardShell build() {
         DashboardShell shell = new DashboardShell("Administrator");
-        shell.section("Overview")
+        shell.section("Administrator")
                 .page("Overview", () -> new AdminHomeScreen().build())
                 .section("Manage")
                 .page("Departments", () -> new DepartmentsScreen().build())

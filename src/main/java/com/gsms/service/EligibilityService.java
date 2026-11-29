@@ -21,23 +21,26 @@ public class EligibilityService {
     public EligibilityResult evaluate(Citizen c, Scheme s, LocalDate on) {
         EligibilityResult result = new EligibilityResult();
 
+        // the scheme itself must be open
+        boolean open = s.isOpenOn(on);
+        String why;
         if (!s.isActive()) {
-            result.fail("The scheme is currently inactive.");
+            why = "The scheme is currently inactive.";
+        } else if (s.getLaunchDate() != null && s.getLaunchDate().isAfter(on)) {
+            why = "The scheme opens on " + Fmt.date(s.getLaunchDate()) + ".";
+        } else {
+            why = "The scheme closed on " + Fmt.date(s.getEndDate()) + ".";
         }
-        if (s.getLaunchDate() != null && s.getLaunchDate().isAfter(on)) {
-            result.fail("The scheme opens on " + Fmt.date(s.getLaunchDate()) + ".");
-        }
-        if (s.getEndDate() != null && s.getEndDate().isBefore(on)) {
-            result.fail("The scheme closed on " + Fmt.date(s.getEndDate()) + ".");
-        }
+        result.check("Scheme", "Open for applications", open ? "Open" : s.getStatusText(), open, why);
+
         if (!"ALL".equalsIgnoreCase(s.getApplicableStates())) {
             Set<String> states = new HashSet<>();
             for (String st : Arrays.asList(s.getApplicableStates().split(","))) {
                 states.add(st.trim().toLowerCase());
             }
-            if (!states.contains(c.getState().trim().toLowerCase())) {
-                result.fail("The scheme is not offered in " + c.getState() + ".");
-            }
+            boolean ok = states.contains(c.getState().trim().toLowerCase());
+            result.check("State", s.getApplicableStates(), c.getState(), ok,
+                    "The scheme is not offered in " + c.getState() + ".");
         }
 
         EligibilityRule r = s.getRule();
@@ -47,32 +50,49 @@ public class EligibilityService {
         }
 
         int age = c.getAgeOn(on);
-        if (age < r.getMinAge() || age > r.getMaxAge()) {
-            result.fail("Age " + age + " is outside the allowed range " + r.getMinAge() + "-" + r.getMaxAge() + ".");
+        result.check("Age", r.getMinAge() + " to " + r.getMaxAge(), String.valueOf(age),
+                age >= r.getMinAge() && age <= r.getMaxAge(),
+                "Age " + age + " is outside the allowed range " + r.getMinAge() + "-" + r.getMaxAge() + ".");
+
+        double income = c.getAnnualIncome();
+        if (r.getMaxIncome() != null) {
+            result.check("Annual income", "up to " + Fmt.money(r.getMaxIncome()), Fmt.money(income),
+                    income <= r.getMaxIncome(),
+                    "Annual income " + Fmt.money(income) + " is above the limit of " + Fmt.money(r.getMaxIncome()) + ".");
         }
-        if (r.getMaxIncome() != null && c.getAnnualIncome() > r.getMaxIncome()) {
-            result.fail("Annual income " + Fmt.money(c.getAnnualIncome()) + " is above the limit of "
-                    + Fmt.money(r.getMaxIncome()) + ".");
-        }
-        if (c.getAnnualIncome() < r.getMinIncome()) {
-            result.fail("Annual income " + Fmt.money(c.getAnnualIncome()) + " is below the minimum of "
-                    + Fmt.money(r.getMinIncome()) + ".");
+        if (r.getMinIncome() > 0) {
+            result.check("Minimum income", "at least " + Fmt.money(r.getMinIncome()), Fmt.money(income),
+                    income >= r.getMinIncome(),
+                    "Annual income " + Fmt.money(income) + " is below the minimum of " + Fmt.money(r.getMinIncome()) + ".");
         }
         Set<String> categories = r.getCategorySet();
-        if (!categories.isEmpty() && !categories.contains(c.getCategory())) {
-            result.fail("Category " + c.getCategory() + " is not eligible (allowed: " + r.getAllowedCategories() + ").");
+        if (!categories.isEmpty()) {
+            result.check("Category", r.getAllowedCategories().replace(",", ", "), c.getCategory(),
+                    categories.contains(c.getCategory()),
+                    "Category " + c.getCategory() + " is not eligible (allowed: " + r.getAllowedCategories() + ").");
         }
-        if (!"ALL".equals(r.getLocationType()) && !r.getLocationType().equals(c.getLocationType())) {
-            result.fail("The scheme is for " + r.getLocationType().toLowerCase() + " residents only.");
+        if (!"ALL".equals(r.getLocationType())) {
+            result.check("Location", capitalise(r.getLocationType()), capitalise(c.getLocationType()),
+                    r.getLocationType().equals(c.getLocationType()),
+                    "The scheme is for " + r.getLocationType().toLowerCase() + " residents only.");
         }
-        if (!"ALL".equals(r.getGenderRestriction()) && !r.getGenderRestriction().equals(c.getGender())) {
-            result.fail("The scheme is for " + ("F".equals(r.getGenderRestriction()) ? "women" : "men") + " only.");
+        if (!"ALL".equals(r.getGenderRestriction())) {
+            String needed = "F".equals(r.getGenderRestriction()) ? "Women" : "Men";
+            result.check("Gender", needed, "F".equals(c.getGender()) ? "Female" : "Male",
+                    r.getGenderRestriction().equals(c.getGender()),
+                    "The scheme is for " + needed.toLowerCase() + " only.");
         }
-        if (r.getMinLandAcres() > 0 && c.getLandHoldingAcres() < r.getMinLandAcres()) {
-            result.fail("Land holding " + c.getLandHoldingAcres() + " acres is below the minimum of "
-                    + r.getMinLandAcres() + " acres.");
+        if (r.getMinLandAcres() > 0) {
+            result.check("Land holding", "at least " + r.getMinLandAcres() + " acres", c.getLandHoldingAcres() + " acres",
+                    c.getLandHoldingAcres() >= r.getMinLandAcres(),
+                    "Land holding " + c.getLandHoldingAcres() + " acres is below the minimum of "
+                            + r.getMinLandAcres() + " acres.");
         }
         return result;
+    }
+
+    private static String capitalise(String s) {
+        return s == null || s.isEmpty() ? "" : s.charAt(0) + s.substring(1).toLowerCase();
     }
 
     public EligibilityResult evaluate(Citizen c, Scheme s) {

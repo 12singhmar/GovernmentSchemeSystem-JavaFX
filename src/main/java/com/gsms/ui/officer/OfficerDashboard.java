@@ -10,7 +10,7 @@ public class OfficerDashboard {
                 .page("Overview", () -> new OfficerHomeScreen(shell).build())
                 .page("Pending Applications", () -> new PendingApplicationsScreen(shell).build())
                 .page("Processed Applications", () -> new ProcessedApplicationsScreen().build())
-                .page("Disbursement", () -> new DisbursementScreen(shell).build());
+                .page("Payments", () -> new DisbursementScreen(shell).build());
         return shell.openFirst();
     }
 }

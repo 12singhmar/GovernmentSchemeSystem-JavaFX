@@ -54,7 +54,7 @@ public class ReviewWindow {
 
         GridPane who = Ui.form();
         Ui.addRow(who, "Name", new Label(c.getFullName()));
-        Ui.addRow(who, "Aadhaar", new Label(c.getMaskedAadhaar() + (c.isVerified() ? "   (profile verified)" : "   (profile NOT verified)")));
+        Ui.addRow(who, "Aadhaar", new Label(c.getMaskedAadhaar() + (c.isVerified() ? ", profile verified" : ", profile not verified")));
         Ui.addRow(who, "Gender / age", new Label(("F".equals(c.getGender()) ? "Female" : "Male") + ", " + c.getAge()));
         Ui.addRow(who, "Category", new Label(c.getCategory()));
         Ui.addRow(who, "Annual income", new Label(Fmt.money(c.getAnnualIncome())));
@@ -65,38 +65,32 @@ public class ReviewWindow {
 
         GridPane scheme = Ui.form();
         Ui.addRow(scheme, "Scheme", new Label(s.getName() + " (" + s.getCode() + ")"));
-        Label rules = new Label(s.getRule() == null ? "Not set" : s.getRule().describe());
-        rules.setWrapText(true);
-        Ui.addRow(scheme, "Rules", rules);
-        Ui.addRow(scheme, "Fund remaining", new Label(Fmt.money(s.getFundPool().getRemaining())));
-        Ui.addRow(scheme, "Applied on", new Label(Fmt.date(a.getApplyDate()) + "   •   priority " + (int) a.getPriorityScore()));
-        Ui.addRow(scheme, "Applicant note", new Label(Ui.orDash(a.getRemarks())));
+        Ui.addRow(scheme, "Applied on", new Label(Fmt.date(a.getApplyDate()) + ", priority " + (int) a.getPriorityScore()));
+        String note = a.getRemarks() == null || a.getRemarks().equalsIgnoreCase("Self-applied") ? "-" : a.getRemarks();
+        Ui.addRow(scheme, "Applicant note", new Label(note));
 
-        VBox verdict = new VBox(4);
-        if (details.getEligibility().isEligible()) {
-            verdict.getStyleClass().add("eligible-box");
-            Label ok = new Label("✔  Eligible. Benefit if approved: " + Fmt.money(details.getBenefitIfApproved()));
-            ok.getStyleClass().add("ok");
-            verdict.getChildren().add(ok);
-            if (!s.getFundPool().canPay(details.getBenefitIfApproved())) {
-                Label low = new Label("⚠  The fund pool cannot cover this amount; approval will be refused.");
-                low.getStyleClass().add("bad");
-                verdict.getChildren().add(low);
-            }
-        } else {
-            verdict.getStyleClass().add("ineligible-box");
-            Label bad = new Label("✖  Not eligible any more");
-            bad.getStyleClass().add("bad");
-            verdict.getChildren().add(bad);
-            for (String r : details.getEligibility().getFailures()) {
-                verdict.getChildren().add(new Label("•  " + r));
-            }
-        }
+        // budget impact: what is left in the pool now, and after this approval
+        double remaining = s.getFundPool().getRemaining();
+        double benefit = details.getBenefitIfApproved();
+        boolean affordable = s.getFundPool().canPay(benefit);
+        GridPane budget = Ui.form();
+        Ui.addRow(budget, "Remaining now", new Label(Fmt.money(remaining)));
+        Ui.addRow(budget, "This benefit", new Label(Fmt.money(benefit)));
+        Label after = new Label(affordable ? Fmt.money(remaining - benefit)
+                : "Short by " + Fmt.money(benefit - remaining) + ". Approval will be refused.");
+        after.getStyleClass().add(affordable ? "mono" : "bad");
+        Ui.addRow(budget, "After approval", after);
+
+        boolean eligible = details.getEligibility().isEligible();
+        int failed = details.getEligibility().getFailures().size();
+        Label verdict = eligible
+                ? Ui.verdict(true, "Meets every rule.")
+                : Ui.verdict(false, "Fails " + failed + (failed == 1 ? " rule." : " rules."));
 
         docs = Ui.table("The applicant has not added any documents.");
-        docs.getColumns().add(Ui.col("Document", CitizenDocument::getDocType, 130));
+        docs.getColumns().add(Ui.col("Document", CitizenDocument::getTypeLabel, 140));
         docs.getColumns().add(Ui.col("Number", CitizenDocument::getDocNumber, 150));
-        docs.getColumns().add(Ui.col("Status", CitizenDocument::getStatus, 90));
+        docs.getColumns().add(Ui.col("Status", CitizenDocument::getStatusLabel, 90));
         docs.setItems(FXCollections.observableArrayList(details.getDocuments()));
         docs.setPrefHeight(150);
         Button verify = new Button("Mark verified");
@@ -113,12 +107,12 @@ public class ReviewWindow {
         history.setPrefHeight(110);
 
         remarks = new TextArea();
-        remarks.setPromptText("Remarks (required when rejecting: this becomes the reason the citizen sees)");
+        remarks.setPromptText("Remarks. Required when rejecting; the citizen sees this as the reason.");
         remarks.setPrefRowCount(2);
         remarks.setWrapText(true);
 
         Button approve = Ui.button("Approve", "primary");
-        Button approvePay = Ui.button("Approve & disburse now", "success");
+        Button approvePay = Ui.button("Approve and release payment", "success");
         Button reject = Ui.button("Reject", "danger");
         Button close = new Button("Close");
         boolean decidable = a.getStatus().isPending();
@@ -132,25 +126,28 @@ public class ReviewWindow {
 
         VBox left = new VBox(10, Ui.sectionTitle("Applicant"), Ui.card(who), Ui.sectionTitle("Documents"), docs,
                 Ui.row(verify, rejectDoc));
-        VBox right = new VBox(10, Ui.sectionTitle("Scheme"), Ui.card(scheme), verdict, Ui.sectionTitle("History"), history);
+        VBox right = new VBox(10, Ui.sectionTitle("Application"), Ui.card(scheme),
+                Ui.sectionTitle("Budget"), Ui.card(budget), Ui.sectionTitle("History"), history);
         HBox.setHgrow(left, Priority.ALWAYS);
         HBox.setHgrow(right, Priority.ALWAYS);
         left.setPrefWidth(460);
         right.setPrefWidth(460);
 
-        Label status = new Label("Status: " + a.getStatus().label());
-        status.getStyleClass().add("status-" + a.getStatus().name());
-        VBox root = new VBox(12, Ui.row(Ui.pageTitle("Application #" + a.getId()), Ui.spacer(), status),
-                new HBox(16, left, right), Ui.sectionTitle("Decision"), remarks, Ui.row(approve, approvePay, reject, Ui.spacer(), close));
+        Label ref = Ui.pageTitle(a.getReferenceNo());
+        ref.getStyleClass().add("mono");
+        VBox root = new VBox(12, Ui.row(ref, Ui.muted(s.getName()), Ui.spacer(), Ui.statusLabel(a.getStatus())),
+                new HBox(16, left, right),
+                Ui.sectionTitle("Eligibility"), Ui.ruleTable(details.getEligibility()), verdict,
+                Ui.sectionTitle("Decision"), remarks, Ui.row(approve, approvePay, reject, Ui.spacer(), close));
         root.getStyleClass().add("content");
 
         stage = new Stage();
         stage.initOwner(Navigator.getStage());
         stage.initModality(Modality.WINDOW_MODAL);
-        stage.setTitle("Review application #" + a.getId());
+        stage.setTitle("Review " + a.getReferenceNo());
         ScrollPane scroll = new ScrollPane(root);
         scroll.setFitToWidth(true);
-        Scene scene = new Scene(scroll, 1000, 790);
+        Scene scene = new Scene(scroll, 1000, 800);
         Navigator.applyStyles(scene);
         stage.setScene(scene);
         stage.setOnHidden(e -> afterDecision.run());
@@ -171,10 +168,10 @@ public class ReviewWindow {
         try {
             Application done = apps.approve(applicationId, remarks.getText(), disburseNow);
             AlertHelper.info(done.getStatus() == ApplicationStatus.DISBURSED ? "Approved and paid" : "Approved",
-                    "Application #" + done.getId() + " approved for " + Fmt.money(done.getBenefitAmount())
+                    done.getReferenceNo() + " approved for " + Fmt.money(done.getBenefitAmount())
                             + (done.getStatus() == ApplicationStatus.DISBURSED
-                            ? ". The payment has been sent and the fund pool updated."
-                            : ". Pay it from the Disbursement screen."));
+                            ? ". Payment sent."
+                            : ". Release the payment from the Disbursement page."));
             stage.close();
         } catch (GsmsException e) {
             AlertHelper.showError(e);
@@ -184,7 +181,7 @@ public class ReviewWindow {
     private void reject() {
         try {
             apps.reject(applicationId, remarks.getText());
-            AlertHelper.info("Rejected", "Application #" + applicationId + " was rejected. The citizen can see your reason.");
+            AlertHelper.info("Rejected", details.getApplication().getReferenceNo() + " was rejected.");
             stage.close();
         } catch (GsmsException e) {
             AlertHelper.showError(e);

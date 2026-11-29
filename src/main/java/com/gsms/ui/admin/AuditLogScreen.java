@@ -1,6 +1,8 @@
 package com.gsms.ui.admin;
 
 import com.gsms.exception.GsmsException;
+import com.gsms.model.Application;
+import com.gsms.model.ApplicationStatus;
 import com.gsms.model.AuditEntry;
 import com.gsms.service.AdminService;
 import com.gsms.ui.common.Ui;
@@ -25,9 +27,10 @@ public class AuditLogScreen {
         Label count = Ui.muted("");
         TableView<AuditEntry> table = Ui.table("No audit entries.");
         table.getColumns().add(Ui.col("When", AuditEntry::getChangeDate, 150));
-        table.getColumns().add(Ui.col("App #", AuditEntry::getApplicationId, 60));
-        table.getColumns().add(Ui.col("From", e -> e.getOldStatus() == null ? "(new)" : e.getOldStatus(), 110));
-        table.getColumns().add(Ui.col("To", AuditEntry::getNewStatus, 110));
+        table.getColumns().add(Ui.col("Application", e -> Application.referenceFor(
+                Integer.parseInt(e.getChangeDate().substring(0, 4)), e.getApplicationId()), 155));
+        table.getColumns().add(Ui.col("From", e -> e.getOldStatus() == null ? "New" : label(e.getOldStatus()), 110));
+        table.getColumns().add(Ui.col("To", e -> label(e.getNewStatus()), 110));
         table.getColumns().add(Ui.col("By", AuditEntry::getChangedBy, 100));
         table.getColumns().add(Ui.col("Note", AuditEntry::getNote, 300));
 
@@ -44,7 +47,15 @@ public class AuditLogScreen {
         go.setDefaultButton(true);
         go.setOnAction(e -> load.run());
         load.run();
-        return Ui.page("Audit Log", "Written in the same transaction as each status change, so it cannot miss one.",
+        return Ui.page("Audit Log", null,
                 Ui.row(filter, go, count), table);
+    }
+
+    private static String label(String status) {
+        try {
+            return ApplicationStatus.valueOf(status).label();
+        } catch (IllegalArgumentException e) {
+            return status;
+        }
     }
 }

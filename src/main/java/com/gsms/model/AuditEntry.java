@@ -22,10 +22,19 @@ public class AuditEntry {
         this.note = note;
     }
 
-    /** e.g. "2026-11-20 10:15:00   SUBMITTED -> UNDER_REVIEW   by emp004" */
+    /** e.g. "2026-11-20 10:15   Under review, by emp004" */
     public String describe() {
-        return changeDate + "   " + (oldStatus == null ? "(new)" : oldStatus) + " -> " + newStatus
-                + "   by " + changedBy + (note == null || note.isBlank() ? "" : "   (" + note + ")");
+        String when = changeDate == null || changeDate.length() < 16 ? String.valueOf(changeDate) : changeDate.substring(0, 16);
+        return when + "   " + label(newStatus) + ", by " + changedBy
+                + (note == null || note.isBlank() ? "" : ". " + note);
+    }
+
+    private static String label(String status) {
+        try {
+            return ApplicationStatus.valueOf(status).label();
+        } catch (IllegalArgumentException | NullPointerException e) {
+            return String.valueOf(status);
+        }
     }
 
     public int getId() { return id; }

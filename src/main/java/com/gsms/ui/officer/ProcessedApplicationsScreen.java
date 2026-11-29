@@ -28,7 +28,7 @@ public class ProcessedApplicationsScreen {
                 || a.getStatus() == ApplicationStatus.valueOf(status.getValue())));
 
         TableView<Application> table = Ui.table("No decisions yet.");
-        table.getColumns().add(Ui.col("#", Application::getId, 50));
+        table.getColumns().add(Ui.col("Reference", Application::getReferenceNo, 155));
         table.getColumns().add(Ui.col("Applicant", Application::getCitizenName, 170));
         table.getColumns().add(Ui.col("Scheme", Application::getSchemeName, 200));
         table.getColumns().add(Ui.statusCol(Application::getStatus));
@@ -38,7 +38,7 @@ public class ProcessedApplicationsScreen {
         table.getColumns().add(Ui.col("Reason / remarks",
                 a -> a.getRejectionReason() != null ? a.getRejectionReason() : a.getRemarks(), 200));
         table.setItems(filtered);
-        return Ui.page("Processed Applications", done.size() + " decided application(s) in your department.",
+        return Ui.page("Processed Applications", null,
                 Ui.row(new javafx.scene.control.Label("Status"), status), table);
     }
 }

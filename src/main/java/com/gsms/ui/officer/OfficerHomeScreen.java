@@ -44,11 +44,10 @@ public class OfficerHomeScreen {
         int toPay = apps.awaitingDisbursement().size();
         int processed = apps.processedForMyDepartment().size();
 
-        HBox stats = new HBox(12,
-                Ui.statCard("New (not opened)", String.valueOf(submitted)),
-                Ui.statCard("Under review", String.valueOf(pending.size() - submitted)),
-                Ui.statCard("Approved, awaiting payment", String.valueOf(toPay)),
-                Ui.statCard("Processed", String.valueOf(processed)));
+        HBox stats = Ui.summaryRow("New", String.valueOf(submitted),
+                "Under review", String.valueOf(pending.size() - submitted),
+                "Awaiting payment", String.valueOf(toPay),
+                "Decided", String.valueOf(processed));
 
         List<Scheme> mine = new ArrayList<>();
         for (Scheme s : new SchemeService().allSchemes()) {
@@ -85,12 +84,12 @@ public class OfficerHomeScreen {
         pools.setItems(FXCollections.observableArrayList(mine));
         pools.setPrefHeight(200);
 
-        Button review = Ui.button("Review pending applications", "primary");
+        Button review = Ui.button("Open pending applications", "primary");
         review.setOnAction(e -> shell.open("Pending Applications"));
 
-        return Ui.page("Welcome, " + me.getFullName(),
-                Ui.orDash(me.getDesignation()) + "   •   " + me.getDepartmentName() + "   •   "
+        return Ui.page(me.getFullName(),
+                Ui.orDash(me.getDesignation()) + ", " + me.getDepartmentName() + ". "
                         + Ui.orDash(me.getAssignedDistrict()) + ", " + Ui.orDash(me.getAssignedState()),
-                stats, Ui.sectionTitle("Fund pools of your department's schemes"), pools, Ui.row(review));
+                stats, Ui.sectionTitle("Scheme budgets"), pools, Ui.row(review));
     }
 }

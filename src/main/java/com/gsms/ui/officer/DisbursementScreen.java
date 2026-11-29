@@ -27,7 +27,7 @@ public class DisbursementScreen {
 
     public Node build() throws GsmsException {
         waiting = Ui.table("Nothing is waiting for payment.");
-        waiting.getColumns().add(Ui.col("#", Application::getId, 50));
+        waiting.getColumns().add(Ui.col("Reference", Application::getReferenceNo, 155));
         waiting.getColumns().add(Ui.col("Applicant", Application::getCitizenName, 180));
         waiting.getColumns().add(Ui.col("Scheme", Application::getSchemeName, 220));
         waiting.getColumns().add(Ui.col("Approved on", a -> Fmt.date(a.getDecisionDate()), 110));
@@ -36,13 +36,13 @@ public class DisbursementScreen {
         waiting.setItems(FXCollections.observableArrayList(new ApplicationService().awaitingDisbursement()));
         waiting.setPrefHeight(230);
 
-        Button pay = Ui.button("Disburse selected", "success");
+        Button pay = Ui.button("Release payment", "success");
         pay.disableProperty().bind(waiting.getSelectionModel().selectedItemProperty().isNull());
         pay.setOnAction(e -> disburseSelected());
 
         TableView<Disbursement> history = Ui.table("No payments yet.");
         history.getColumns().add(Ui.col("Date", d -> Fmt.date(d.getDisbursementDate()), 100));
-        history.getColumns().add(Ui.col("App #", Disbursement::getApplicationId, 60));
+        history.getColumns().add(Ui.col("Reference", d -> Application.referenceFor(d.getDisbursementDate().getYear(), d.getApplicationId()), 155));
         history.getColumns().add(Ui.col("Beneficiary", Disbursement::getCitizenName, 170));
         history.getColumns().add(Ui.col("Scheme", Disbursement::getSchemeName, 200));
         history.getColumns().add(Ui.numberCol("Amount", Disbursement::getAmount, Fmt::money, 110));
@@ -50,8 +50,8 @@ public class DisbursementScreen {
         history.getColumns().add(Ui.col("Status", Disbursement::getStatus, 90));
         history.setItems(FXCollections.observableArrayList(payments.departmentPayments()));
 
-        return Ui.page("Disbursement",
-                "Paying records the payment, deducts the fund pool and marks the application Disbursed, all in one transaction.",
+        return Ui.page("Payments",
+                null,
                 Ui.sectionTitle("Approved, awaiting payment"), waiting, Ui.row(pay),
                 Ui.sectionTitle("Payments made by your department"), history);
     }
@@ -59,7 +59,7 @@ public class DisbursementScreen {
     private void disburseSelected() {
         Application a = waiting.getSelectionModel().getSelectedItem();
         if (a == null || !AlertHelper.confirm("Pay " + Fmt.money(a.getBenefitAmount()) + " to " + a.getCitizenName() + "?",
-                "This sends the payment for application #" + a.getId() + " and cannot be undone.")) {
+                a.getReferenceNo() + ". A payment cannot be reversed.")) {
             return;
         }
         try {

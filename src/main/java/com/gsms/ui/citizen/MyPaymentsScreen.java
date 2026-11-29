@@ -31,6 +31,6 @@ public class MyPaymentsScreen {
             total += d.getAmount();
         }
         Label sum = Ui.sectionTitle("Total received: " + Fmt.money(total) + " in " + payments.size() + " payment(s)");
-        return Ui.page("My Payments", "Benefits paid by Direct Benefit Transfer to your registered bank account.", sum, table);
+        return Ui.page("My Payments", null, sum, table);
     }
 }

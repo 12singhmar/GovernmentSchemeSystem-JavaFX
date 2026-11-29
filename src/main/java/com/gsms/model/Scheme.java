@@ -10,6 +10,7 @@ public class Scheme {
     private String code;
     private int departmentId;
     private String departmentName;
+    private String category;          // short area name from the department, e.g. "Health"
     private String schemeType = "MAJOR";
     private String description;
     private LocalDate launchDate;
@@ -53,6 +54,8 @@ public class Scheme {
     public void setDepartmentId(int v) { this.departmentId = v; }
     public String getDepartmentName() { return departmentName; }
     public void setDepartmentName(String v) { this.departmentName = v; }
+    public String getCategory() { return category; }
+    public void setCategory(String v) { this.category = v; }
     public String getSchemeType() { return schemeType; }
     public void setSchemeType(String v) { this.schemeType = v; }
     public String getDescription() { return description; }

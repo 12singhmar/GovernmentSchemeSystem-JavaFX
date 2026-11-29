@@ -35,7 +35,7 @@ public class ReportsScreen {
         Button txt = new Button("Export text report");
         txt.setOnAction(e -> export("txt"));
         show(choice.getValue());
-        return Ui.page("Reports", "Scheme-wise, department-wise, fund usage and status counts.",
+        return Ui.page("Reports", null,
                 Ui.row(choice, Ui.spacer(), csv, txt), table);
     }
 

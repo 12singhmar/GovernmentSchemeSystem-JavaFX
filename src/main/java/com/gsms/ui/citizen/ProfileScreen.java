@@ -37,7 +37,7 @@ public class ProfileScreen {
         Button save = Ui.button("Save changes", "primary");
         save.setOnAction(e -> save());
 
-        return Ui.page("My Profile", "Income, category, location and land are used for eligibility checks, so keep them up to date.",
+        return Ui.page("My Profile", null,
                 Ui.card(Ui.sectionTitle("Identity (cannot be changed)"), identity),
                 Ui.card(Ui.sectionTitle("Details"), editable, Ui.row(save)));
     }

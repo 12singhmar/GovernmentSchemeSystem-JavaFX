@@ -117,7 +117,7 @@ public class SchemesScreen {
         delete.setOnAction(e -> delete());
 
         load(null);
-        return Ui.page("Schemes & Eligibility Rules", "Select a scheme to edit it, or start a new one.",
+        return Ui.page("Schemes & Rules", null,
                 table,
                 Ui.card(Ui.sectionTitle("Scheme"), details),
                 Ui.card(Ui.sectionTitle("Eligibility rules"), rules),

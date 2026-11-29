@@ -68,11 +68,12 @@ public class BrowseSchemesScreen {
         table = Ui.table("No schemes match the filters.");
         table.getColumns().add(Ui.col("Code", Scheme::getCode, 90));
         table.getColumns().add(Ui.col("Scheme", Scheme::getName, 220));
-        table.getColumns().add(Ui.col("Department", Scheme::getDepartmentName, 230));
+        table.getColumns().add(Ui.col("Category", Scheme::getCategory, 150));
+        table.getColumns().add(Ui.col("Department", Scheme::getDepartmentName, 200));
         table.getColumns().add(Ui.col("Type", Scheme::getSchemeType, 70));
         table.getColumns().add(Ui.col("Benefit", s -> Fmt.money(s.getBaseBenefitAmount()) + " - " + Fmt.money(s.getMaxBenefitAmount()), 170));
         table.getColumns().add(Ui.col("Status", Scheme::getStatusText, 90));
-        table.getColumns().add(Ui.col("You", s -> appliedIds.contains(s.getId()) ? "Applied" : "", 70));
+        table.getColumns().add(Ui.col("Your status", s -> appliedIds.contains(s.getId()) ? "Applied" : "", 90));
         table.setItems(filtered);
         table.setRowFactory(t -> {
             TableRow<Scheme> row = new TableRow<>();
@@ -89,7 +90,7 @@ public class BrowseSchemesScreen {
         details.setOnAction(e -> openDetails(table.getSelectionModel().getSelectedItem()));
 
         applyFilter();
-        return Ui.page("Browse Schemes", "Select a scheme to see its rules, check your eligibility and apply.",
+        return Ui.page("Browse Schemes", "Select a scheme to check eligibility.",
                 Ui.row(search, type, department, openOnly), table, Ui.row(details));
     }
 

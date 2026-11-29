@@ -73,9 +73,9 @@ public class FundPoolScreen {
             budget += s.getFundPool().getTotalBudget();
             paid += s.getFundPool().getDisbursedAmount();
         }
-        HBox stats = new HBox(12, Ui.statCard("Total budget", Fmt.money(budget)), Ui.statCard("Paid out", Fmt.money(paid)),
-                Ui.statCard("Remaining", Fmt.money(budget - paid)));
-        return Ui.page("Fund Pool Overview", "Budgets are changed on the Schemes & Rules screen. CRITICAL means 90% or more is used.",
+        HBox stats = Ui.summaryRow("Total budget", Fmt.money(budget), "Paid out", Fmt.money(paid),
+                "Remaining", Fmt.money(budget - paid));
+        return Ui.page("Fund Pools", null,
                 stats, table);
     }
 }

@@ -10,7 +10,6 @@ import com.gsms.util.AlertHelper;
 import com.gsms.util.Navigator;
 import com.gsms.util.Validator;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -19,7 +18,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
@@ -38,7 +37,7 @@ public class RegisterView {
 
     public Parent build() {
         gender.getItems().addAll("F", "M");
-        gender.setPromptText("F / M");
+        gender.setPromptText("Select");
         dob.setPromptText("dd-mm-yyyy");
         dob.setValue(LocalDate.now().minusYears(30));
         password.setPromptText("At least 6 characters");
@@ -59,24 +58,24 @@ public class RegisterView {
         Button register = Ui.button("Register", "primary");
         register.setDefaultButton(true);
         register.setOnAction(e -> submit());
-        Button back = new Button("Back to login");
+        Button back = new Button("Back to sign in");
         back.setOnAction(e -> Navigator.showLogin());
 
-        VBox card = new VBox(12, Ui.pageTitle("Register as Citizen"),
-                Ui.muted("Fields marked * are required. This is fictional demo data only; do not enter real Aadhaar or bank details."),
-                g, Ui.row(register, back));
-        card.getStyleClass().add("login-card");
-        card.setMaxWidth(860);
-        card.setMaxHeight(VBox.USE_PREF_SIZE);
+        VBox form = new VBox(12, Ui.pageTitle("Citizen registration"),
+                Ui.muted("Fields marked * are required."), g, Ui.row(register, back));
+        form.getStyleClass().add("login-form");
+        form.setMaxWidth(860);
 
-        StackPane centre = new StackPane(card);
-        centre.setPadding(new Insets(24));
-        StackPane.setAlignment(card, Pos.TOP_CENTER);
+        VBox centre = new VBox(form);
+        centre.setPadding(new Insets(28, 0, 28, 90));
         ScrollPane scroll = new ScrollPane(centre);
         scroll.setFitToWidth(true);
-        scroll.getStyleClass().add("login-bg");
-        scroll.setStyle("-fx-background: transparent; -fx-background-color: linear-gradient(to bottom right, #1f3a5f, #3b6ea5);");
-        return scroll;
+        scroll.getStyleClass().add("page-scroll");
+
+        BorderPane page = new BorderPane(scroll);
+        page.setTop(Ui.masthead());
+        page.getStyleClass().add("login-page");
+        return page;
     }
 
     private void submit() {
@@ -89,7 +88,7 @@ public class RegisterView {
         try {
             numbers.throwIfInvalid();
             auth.registerCitizen(c, username.getText(), password.getText(), confirm.getText());
-            AlertHelper.info("Registration complete", "You can now log in as " + username.getText().trim() + ".");
+            AlertHelper.info("Registration complete", "You can now sign in as " + username.getText().trim() + ".");
             Navigator.showLogin();
         } catch (ValidationException e) {
             AlertHelper.showError(e);
