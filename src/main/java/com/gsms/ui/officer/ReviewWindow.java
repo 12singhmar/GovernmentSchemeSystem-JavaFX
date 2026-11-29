@@ -19,6 +19,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
@@ -29,7 +30,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-/** Application Review: applicant, scheme rules, live eligibility result, documents, history and the decision. */
+// Application Review: applicant, scheme rules, live eligibility result, documents, history and the decision.
 public class ReviewWindow {
 
     private final int applicationId;
@@ -74,6 +75,7 @@ public class ReviewWindow {
         double benefit = details.getBenefitIfApproved();
         boolean affordable = s.getFundPool().canPay(benefit);
         GridPane budget = Ui.form();
+        Ui.addRow(budget, "Total budget", new Label(Fmt.money(s.getFundPool().getTotalBudget())));
         Ui.addRow(budget, "Remaining now", new Label(Fmt.money(remaining)));
         Ui.addRow(budget, "This benefit", new Label(Fmt.money(benefit)));
         Label after = new Label(affordable ? Fmt.money(remaining - benefit)
@@ -82,6 +84,13 @@ public class ReviewWindow {
             after.getStyleClass().add("bad");
         }
         Ui.addRow(budget, "After approval", after);
+        // share of the budget used once this benefit is paid
+        double usedAfter = Math.min(1.0, (s.getFundPool().getDisbursedAmount() + benefit) / s.getFundPool().getTotalBudget());
+        ProgressBar usedBar = new ProgressBar(usedAfter);
+        usedBar.setMaxWidth(Double.MAX_VALUE);
+        if (usedAfter > 0.6) {
+            usedBar.getStyleClass().add("high");
+        }
 
         boolean eligible = details.getEligibility().isEligible();
         int failed = details.getEligibility().getFailures().size();
@@ -113,8 +122,8 @@ public class ReviewWindow {
         remarks.setPrefRowCount(2);
         remarks.setWrapText(true);
 
-        Button approve = Ui.button("Approve", "primary");
-        Button approvePay = Ui.button("Approve and release payment", "success");
+        Button approve = Ui.button("Approve", "outline");
+        Button approvePay = Ui.button("Approve and pay", "success");
         Button reject = Ui.button("Reject", "danger");
         Button close = new Button("Close");
         boolean decidable = a.getStatus().isPending();
@@ -129,7 +138,7 @@ public class ReviewWindow {
         VBox left = new VBox(10, Ui.sectionTitle("Applicant"), Ui.card(who), Ui.sectionTitle("Documents"), docs,
                 Ui.row(verify, rejectDoc));
         VBox right = new VBox(10, Ui.sectionTitle("Application"), Ui.card(scheme),
-                Ui.sectionTitle("Budget"), Ui.card(budget), Ui.sectionTitle("History"), history);
+                Ui.sectionTitle("Budget"), budgetBox(budget, usedBar), Ui.sectionTitle("History"), history);
         HBox.setHgrow(left, Priority.ALWAYS);
         HBox.setHgrow(right, Priority.ALWAYS);
         left.setPrefWidth(460);
@@ -154,6 +163,12 @@ public class ReviewWindow {
         stage.setScene(scene);
         stage.setOnHidden(e -> afterDecision.run());
         stage.show();
+    }
+
+    private static VBox budgetBox(GridPane figures, ProgressBar bar) {
+        VBox box = new VBox(8, figures, bar);
+        box.getStyleClass().add("card-grey");
+        return box;
     }
 
     private void setDocStatus(String status) {

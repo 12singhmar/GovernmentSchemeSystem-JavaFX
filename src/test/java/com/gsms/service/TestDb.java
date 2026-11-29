@@ -10,7 +10,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-/** Every test starts from a freshly seeded database and a logged-out session. */
+// Every test starts from a freshly seeded database and a logged-out session.
 abstract class TestDb {
 
     protected final AuthService auth = new AuthService();
@@ -39,7 +39,7 @@ abstract class TestDb {
         auth.login(username, password);
     }
 
-    /** Id of the given citizen's application to a scheme (newest if several). */
+    // Id of the given citizen's application to a scheme (newest if several).
     protected static int appId(String citizenUsername, int schemeId) throws Exception {
         return number("SELECT a.application_id FROM application a JOIN user_account u ON u.citizen_id = a.citizen_id"
                 + " WHERE u.username = ? AND a.scheme_id = ? ORDER BY a.application_id DESC LIMIT 1",

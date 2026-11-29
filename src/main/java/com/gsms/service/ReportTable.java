@@ -2,7 +2,7 @@ package com.gsms.service;
 
 import java.util.List;
 
-/** A report: a title, column names, and rows of text. Shown on screen and written to files. */
+// A report: a title, column names, and rows of text. Shown on screen and written to files.
 public class ReportTable {
 
     private final String title;

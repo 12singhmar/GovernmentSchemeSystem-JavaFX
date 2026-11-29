@@ -3,17 +3,11 @@ package com.gsms.model;
 import java.util.EnumSet;
 import java.util.Set;
 
-/**
- * Application lifecycle:
- * <pre>
- *   SUBMITTED -> UNDER_REVIEW -> APPROVED -> DISBURSED
- *                             \-> REJECTED
- * </pre>
- */
+// SUBMITTED -> UNDER_REVIEW -> APPROVED -> DISBURSED, or UNDER_REVIEW -> REJECTED
 public enum ApplicationStatus {
     SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, DISBURSED;
 
-    /** Which statuses this one may move to next. */
+    // Which statuses this one may move to next.
     public Set<ApplicationStatus> nextAllowed() {
         switch (this) {
             case SUBMITTED:
@@ -31,7 +25,7 @@ public enum ApplicationStatus {
         return nextAllowed().contains(next);
     }
 
-    /** Still waiting for an officer's decision. */
+    // Still waiting for an officer's decision.
     public boolean isPending() {
         return this == SUBMITTED || this == UNDER_REVIEW;
     }

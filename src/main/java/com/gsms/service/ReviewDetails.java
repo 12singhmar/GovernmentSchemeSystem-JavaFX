@@ -9,7 +9,7 @@ import com.gsms.model.Scheme;
 
 import java.util.List;
 
-/** Everything the officer's review screen needs, loaded in one go. */
+// Everything the officer's review screen needs, loaded in one go.
 public class ReviewDetails {
 
     private final Application application;

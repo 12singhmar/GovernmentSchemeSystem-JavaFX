@@ -1,17 +1,12 @@
 package com.gsms.model;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
-/**
- * Outcome of checking one citizen against one scheme.
- * Every rule that applies is recorded with what was required, what the citizen has, and whether it was met,
- * so screens can show the check rule by rule. Failed rules also get a full sentence for error messages.
- */
+// Result of checking one citizen against one scheme, rule by rule.
 public class EligibilityResult {
 
-    /** One row of the eligibility check, e.g. Age | 21 to 70 | 48 | met. */
+    // One row of the eligibility check, e.g. Age | 21 to 70 | 48 | met.
     public static class RuleCheck {
         private final String rule;
         private final String required;
@@ -34,7 +29,7 @@ public class EligibilityResult {
     private final List<RuleCheck> checks = new ArrayList<>();
     private final List<String> failures = new ArrayList<>();
 
-    /** Records one rule; if it is not met, the reason is added to the failure list. */
+    // Records one rule; if it is not met, the reason is added to the failure list.
     public void check(String rule, String required, String actual, boolean met, String reasonIfNotMet) {
         checks.add(new RuleCheck(rule, required, actual, met));
         if (!met) {
@@ -51,11 +46,11 @@ public class EligibilityResult {
     }
 
     public List<RuleCheck> getChecks() {
-        return Collections.unmodifiableList(checks);
+        return checks;
     }
 
     public List<String> getFailures() {
-        return Collections.unmodifiableList(failures);
+        return failures;
     }
 
     @Override

@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** Scheme details, eligibility rules and budget edited together and saved in one transaction. */
+// Scheme details, eligibility rules and budget edited together and saved in one transaction.
 public class SchemesScreen {
 
     private final AdminService admin = new AdminService();

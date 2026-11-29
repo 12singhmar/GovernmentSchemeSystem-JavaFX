@@ -5,14 +5,15 @@ import com.gsms.model.Citizen;
 import com.gsms.util.DBConnection;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
-public class CitizenDAO extends JdbcDAO implements BaseDAO<Citizen> {
+public class CitizenDAO extends JdbcDAO {
 
-    static Citizen map(ResultSet rs) throws SQLException {
+    private Citizen map(ResultSet rs) throws SQLException {
         Citizen c = new Citizen();
         c.setId(rs.getInt("citizen_id"));
         c.setAadhaarNumber(rs.getString("aadhaar_number"));
@@ -36,25 +37,50 @@ public class CitizenDAO extends JdbcDAO implements BaseDAO<Citizen> {
         return c;
     }
 
-    @Override
-    public Optional<Citizen> findById(int id) throws DataAccessException {
-        return queryOne("SELECT * FROM citizen WHERE citizen_id = ?", CitizenDAO::map, id);
+    private List<Citizen> list(String sql, Object... values) throws DataAccessException {
+        List<Citizen> citizens = new ArrayList<>();
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = prepare(con, sql, values);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                citizens.add(map(rs));
+            }
+        } catch (SQLException e) {
+            throw error(e);
+        }
+        return citizens;
     }
 
-    public Optional<Citizen> findById(Connection con, int id) throws DataAccessException {
-        return queryOne(con, "SELECT * FROM citizen WHERE citizen_id = ?", CitizenDAO::map, id);
+    // Returns null if there is no such citizen.
+    public Citizen findById(Connection con, int id) throws DataAccessException {
+        try (PreparedStatement ps = prepare(con, "SELECT * FROM citizen WHERE citizen_id = ?", id);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return map(rs);
+            }
+            return null;
+        } catch (SQLException e) {
+            throw error(e);
+        }
     }
 
-    @Override
+    public Citizen findById(int id) throws DataAccessException {
+        try (Connection con = DBConnection.getConnection()) {
+            return findById(con, id);
+        } catch (SQLException e) {
+            throw error(e);
+        }
+    }
+
     public List<Citizen> findAll() throws DataAccessException {
-        return query("SELECT * FROM citizen ORDER BY full_name", CitizenDAO::map);
+        return list("SELECT * FROM citizen ORDER BY full_name");
     }
 
-    /** Name, Aadhaar, district or state containing the text. */
+    // Matches name, Aadhaar, district or state.
     public List<Citizen> search(String text) throws DataAccessException {
         String like = "%" + text.trim() + "%";
-        return query("SELECT * FROM citizen WHERE full_name LIKE ? OR aadhaar_number LIKE ? OR district LIKE ?"
-                + " OR state LIKE ? ORDER BY full_name", CitizenDAO::map, like, like, like, like);
+        return list("SELECT * FROM citizen WHERE full_name LIKE ? OR aadhaar_number LIKE ? OR district LIKE ?"
+                + " OR state LIKE ? ORDER BY full_name", like, like, like, like);
     }
 
     public boolean aadhaarExists(String aadhaar) throws DataAccessException {
@@ -66,17 +92,8 @@ public class CitizenDAO extends JdbcDAO implements BaseDAO<Citizen> {
                 account, exceptCitizenId) > 0;
     }
 
-    @Override
-    public int insert(Citizen c) throws DataAccessException {
-        try (Connection con = DBConnection.getConnection()) {
-            return insert(con, c);
-        } catch (SQLException e) {
-            throw wrap(e, "insert citizen");
-        }
-    }
-
     public int insert(Connection con, Citizen c) throws DataAccessException {
-        return insert(con, "INSERT INTO citizen (aadhaar_number, full_name, gender, date_of_birth, category,"
+        execute(con, "INSERT INTO citizen (aadhaar_number, full_name, gender, date_of_birth, category,"
                         + " annual_income, occupation, land_holding_acres, location_type, village_town, district,"
                         + " state, pincode, phone, bank_account, ifsc_code, is_verified)"
                         + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'N')",
@@ -84,25 +101,25 @@ public class CitizenDAO extends JdbcDAO implements BaseDAO<Citizen> {
                 c.getAnnualIncome(), c.getOccupation(), c.getLandHoldingAcres(), c.getLocationType(),
                 c.getVillageTown(), c.getDistrict(), c.getState(), c.getPincode(), c.getPhone(),
                 c.getBankAccount(), c.getIfscCode());
+        return lastInsertId(con);
     }
 
-    /** Profile edit. Aadhaar, gender and date of birth are identity fields and cannot be changed here. */
-    @Override
+    // Aadhaar, gender and date of birth are not part of the update; they cannot be changed.
     public boolean update(Citizen c) throws DataAccessException {
-        return update("UPDATE citizen SET full_name = ?, category = ?, annual_income = ?, occupation = ?,"
+        int rows = execute("UPDATE citizen SET full_name = ?, category = ?, annual_income = ?, occupation = ?,"
                         + " land_holding_acres = ?, location_type = ?, village_town = ?, district = ?, state = ?,"
                         + " pincode = ?, phone = ?, bank_account = ?, ifsc_code = ? WHERE citizen_id = ?",
                 c.getFullName(), c.getCategory(), c.getAnnualIncome(), c.getOccupation(), c.getLandHoldingAcres(),
                 c.getLocationType(), c.getVillageTown(), c.getDistrict(), c.getState(), c.getPincode(),
-                c.getPhone(), c.getBankAccount(), c.getIfscCode(), c.getId()) == 1;
+                c.getPhone(), c.getBankAccount(), c.getIfscCode(), c.getId());
+        return rows == 1;
     }
 
     public boolean setVerified(int citizenId, boolean verified) throws DataAccessException {
-        return update("UPDATE citizen SET is_verified = ? WHERE citizen_id = ?", verified, citizenId) == 1;
+        return execute("UPDATE citizen SET is_verified = ? WHERE citizen_id = ?", verified, citizenId) == 1;
     }
 
-    @Override
     public boolean delete(int id) throws DataAccessException {
-        return update("DELETE FROM citizen WHERE citizen_id = ?", id) == 1;
+        return execute("DELETE FROM citizen WHERE citizen_id = ?", id) == 1;
     }
 }

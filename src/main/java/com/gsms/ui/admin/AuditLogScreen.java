@@ -16,7 +16,7 @@ import javafx.scene.control.TextField;
 
 import java.util.List;
 
-/** Every application status change: who, what, when. */
+// Every application status change: who, what, when.
 public class AuditLogScreen {
 
     private final AdminService admin = new AdminService();

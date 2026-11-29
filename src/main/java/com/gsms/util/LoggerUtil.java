@@ -9,11 +9,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
-/**
- * Sets up java.util.logging once: everything under the "com.gsms" logger goes to
- * logs/app.log (appending) and to the console.
- * Usage in any class:  private static final Logger LOG = LoggerUtil.getLogger(MyClass.class);
- */
+// Sets up java.util.logging. Our log messages go to logs/app.log and the console.
 public final class LoggerUtil {
 
     private static final Logger ROOT = Logger.getLogger("com.gsms");

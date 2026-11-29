@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The business rules from the plan, end to end through the service layer. */
+// The business rules from the plan, end to end through the service layer.
 class WorkflowTest extends TestDb {
 
     private final ApplicationService apps = new ApplicationService();

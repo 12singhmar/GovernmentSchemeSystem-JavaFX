@@ -45,9 +45,9 @@ src/main/java/com/gsms/
   Main.java        JavaFX Application (init / start / stop)
   model/           Person (abstract) -> Citizen, Officer, Admin; Scheme, EligibilityRule, FundPool,
                    Application, ApplicationStatus, Disbursement, AuditEntry, CitizenDocument, ...
-  dao/             BaseDAO<T>, JdbcDAO (PreparedStatement helpers) and one DAO per table
+  dao/             JdbcDAO (PreparedStatement helpers) and one DAO per table
   service/         AuthService, EligibilityService, ApplicationService, DisbursementService,
-                   AdminService, ReportService, Transaction (commit / rollback)
+                   AdminService, ReportService, PriorityComparator
   exception/       GsmsException -> NotEligible, DuplicateApplication, InsufficientFund,
                    InvalidLogin, Validation, InvalidOperation, DataAccess
   ui/              LoginView, RegisterView, common/, citizen/, officer/, admin/

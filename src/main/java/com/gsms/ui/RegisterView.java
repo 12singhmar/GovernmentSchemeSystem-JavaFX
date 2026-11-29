@@ -23,7 +23,7 @@ import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 
-/** Citizen self-registration: profile and login are created together. */
+// Citizen self-registration: profile and login are created together.
 public class RegisterView {
 
     private final AuthService auth = new AuthService();
@@ -67,7 +67,8 @@ public class RegisterView {
         form.setMaxWidth(860);
 
         VBox centre = new VBox(form);
-        centre.setPadding(new Insets(28, 0, 28, 90));
+        centre.setAlignment(javafx.geometry.Pos.TOP_CENTER);
+        centre.setPadding(new Insets(28, 0, 28, 0));
         ScrollPane scroll = new ScrollPane(centre);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("page-scroll");

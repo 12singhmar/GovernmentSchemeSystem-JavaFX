@@ -13,7 +13,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
-/** Document records (type and number). Officers verify them during review. */
+// Document records (type and number). Officers verify them during review.
 public class MyDocumentsScreen {
 
     private final CitizenService service = new CitizenService();

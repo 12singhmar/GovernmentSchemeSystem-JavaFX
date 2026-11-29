@@ -10,152 +10,111 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * Shared JDBC plumbing for every DAO: PreparedStatement binding, ResultSet mapping and
- * SQLException wrapping. Each helper comes in two forms:
- *  - without a Connection: opens and closes its own (auto-commit), for single statements;
- *  - with a Connection: uses the caller's, so several DAO calls can share one transaction.
- */
-public abstract class JdbcDAO {
+// Small helpers that every DAO class uses.
+public class JdbcDAO {
 
-    protected static final Logger LOG = LoggerUtil.getLogger(JdbcDAO.class);
+    private static final Logger LOG = LoggerUtil.getLogger(JdbcDAO.class);
 
-    /** Turns the current ResultSet row into an object. */
-    @FunctionalInterface
-    public interface RowMapper<R> {
-        R map(ResultSet rs) throws SQLException;
-    }
-
-    // ------------------------------------------------------------------ queries
-
-    protected <R> List<R> query(String sql, RowMapper<R> mapper, Object... params) throws DataAccessException {
-        try (Connection con = DBConnection.getConnection()) {
-            return query(con, sql, mapper, params);
-        } catch (SQLException e) {
-            throw wrap(e, sql);
-        }
-    }
-
-    protected <R> List<R> query(Connection con, String sql, RowMapper<R> mapper, Object... params)
-            throws DataAccessException {
-        List<R> rows = new ArrayList<>();
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            bind(ps, params);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    rows.add(mapper.map(rs));
-                }
+    // Creates the statement and fills the ? placeholders in order.
+    protected PreparedStatement prepare(Connection con, String sql, Object... values) throws SQLException {
+        PreparedStatement ps = con.prepareStatement(sql);
+        for (int i = 0; i < values.length; i++) {
+            Object value = values[i];
+            if (value instanceof Boolean) {
+                ps.setString(i + 1, (Boolean) value ? "Y" : "N");   // flags are stored as 'Y' / 'N'
+            } else if (value instanceof LocalDate || value instanceof Enum) {
+                ps.setString(i + 1, value.toString());
+            } else {
+                ps.setObject(i + 1, value);
             }
-            return rows;
-        } catch (SQLException e) {
-            throw wrap(e, sql);
         }
+        return ps;
     }
 
-    protected <R> Optional<R> queryOne(String sql, RowMapper<R> mapper, Object... params) throws DataAccessException {
-        List<R> rows = query(sql, mapper, params);
-        return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
-    }
-
-    protected <R> Optional<R> queryOne(Connection con, String sql, RowMapper<R> mapper, Object... params)
-            throws DataAccessException {
-        List<R> rows = query(con, sql, mapper, params);
-        return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
-    }
-
-    protected int count(String sql, Object... params) throws DataAccessException {
-        return queryOne(sql, rs -> rs.getInt(1), params).orElse(0);
-    }
-
-    protected int count(Connection con, String sql, Object... params) throws DataAccessException {
-        return queryOne(con, sql, rs -> rs.getInt(1), params).orElse(0);
-    }
-
-    // ------------------------------------------------------------------ updates
-
-    /** INSERT / UPDATE / DELETE. @return rows affected */
-    protected int update(String sql, Object... params) throws DataAccessException {
-        try (Connection con = DBConnection.getConnection()) {
-            return update(con, sql, params);
-        } catch (SQLException e) {
-            throw wrap(e, sql);
-        }
-    }
-
-    protected int update(Connection con, String sql, Object... params) throws DataAccessException {
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            bind(ps, params);
+    // INSERT, UPDATE or DELETE on the caller's connection. Returns the number of rows changed.
+    protected int execute(Connection con, String sql, Object... values) throws DataAccessException {
+        try (PreparedStatement ps = prepare(con, sql, values)) {
             return ps.executeUpdate();
         } catch (SQLException e) {
-            throw wrap(e, sql);
+            throw error(e);
         }
     }
 
-    /** INSERT and return the new row id (SQLite's last_insert_rowid on the same connection). */
-    protected int insert(Connection con, String sql, Object... params) throws DataAccessException {
-        update(con, sql, params);
+    // Same, but opens and closes its own connection.
+    protected int execute(String sql, Object... values) throws DataAccessException {
+        try (Connection con = DBConnection.getConnection()) {
+            return execute(con, sql, values);
+        } catch (SQLException e) {
+            throw error(e);
+        }
+    }
+
+    // Id that SQLite gave to the row we just inserted on this connection.
+    protected int lastInsertId(Connection con) throws DataAccessException {
         try (Statement st = con.createStatement();
              ResultSet rs = st.executeQuery("SELECT last_insert_rowid()")) {
             rs.next();
             return rs.getInt(1);
         } catch (SQLException e) {
-            throw wrap(e, sql);
+            throw error(e);
         }
     }
 
-    protected int insert(String sql, Object... params) throws DataAccessException {
-        try (Connection con = DBConnection.getConnection()) {
-            return insert(con, sql, params);
+    // For "SELECT COUNT(*) ..." queries.
+    protected int count(String sql, Object... values) throws DataAccessException {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = prepare(con, sql, values);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
         } catch (SQLException e) {
-            throw wrap(e, sql);
+            throw error(e);
         }
     }
 
-    // ------------------------------------------------------------------ helpers
-
-    /** Java values to SQLite values: LocalDate to 'yyyy-MM-dd', boolean to 'Y'/'N', enum to its name. */
-    protected static void bind(PreparedStatement ps, Object... params) throws SQLException {
-        for (int i = 0; i < params.length; i++) {
-            Object p = params[i];
-            if (p instanceof LocalDate) {
-                ps.setString(i + 1, p.toString());
-            } else if (p instanceof Boolean) {
-                ps.setString(i + 1, (Boolean) p ? "Y" : "N");
-            } else if (p instanceof Enum<?>) {
-                ps.setString(i + 1, ((Enum<?>) p).name());
-            } else {
-                ps.setObject(i + 1, p);
-            }
+    protected int count(Connection con, String sql, Object... values) throws DataAccessException {
+        try (PreparedStatement ps = prepare(con, sql, values);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        } catch (SQLException e) {
+            throw error(e);
         }
     }
 
+    // SQLite keeps dates as text like "2026-11-29".
     protected static LocalDate date(ResultSet rs, String column) throws SQLException {
-        String s = rs.getString(column);
-        return s == null || s.isBlank() ? null : LocalDate.parse(s.substring(0, 10));
-    }
-
-    protected static Integer intOrNull(ResultSet rs, String column) throws SQLException {
-        int v = rs.getInt(column);
-        return rs.wasNull() ? null : v;
-    }
-
-    protected static Double doubleOrNull(ResultSet rs, String column) throws SQLException {
-        double v = rs.getDouble(column);
-        return rs.wasNull() ? null : v;
+        String text = rs.getString(column);
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        return LocalDate.parse(text.substring(0, 10));
     }
 
     protected static boolean yes(ResultSet rs, String column) throws SQLException {
         return "Y".equals(rs.getString(column));
     }
 
-    protected static DataAccessException wrap(SQLException e, String sql) {
-        LOG.log(Level.WARNING, "SQL failed: " + sql.replaceAll("\\s+", " ") + " -> " + e.getMessage());
+    protected static Integer intOrNull(ResultSet rs, String column) throws SQLException {
+        int value = rs.getInt(column);
+        if (rs.wasNull()) {
+            return null;
+        }
+        return value;
+    }
+
+    protected static Double doubleOrNull(ResultSet rs, String column) throws SQLException {
+        double value = rs.getDouble(column);
+        if (rs.wasNull()) {
+            return null;
+        }
+        return value;
+    }
+
+    protected DataAccessException error(SQLException e) {
+        LOG.warning("SQL failed: " + e.getMessage());
         return new DataAccessException("Database error: " + e.getMessage(), e);
     }
 }

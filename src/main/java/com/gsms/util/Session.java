@@ -8,10 +8,7 @@ import com.gsms.model.Person;
 import com.gsms.model.Role;
 import com.gsms.model.UserAccount;
 
-/**
- * Who is logged in. Static because a desktop app has exactly one user at a time;
- * every screen and service reads the role and id from here.
- */
+// Who is logged in. Static, because the app has one user at a time.
 public final class Session {
 
     private static UserAccount account;
@@ -46,7 +43,7 @@ public final class Session {
         return account == null ? "system" : account.getUsername();
     }
 
-    /** Service-layer guard: throws unless the logged-in user has this role. */
+    // Service-layer guard: throws unless the logged-in user has this role.
     public static void requireRole(Role role) throws InvalidOperationException {
         if (account == null) {
             throw new InvalidOperationException("Please log in first.");
@@ -71,7 +68,7 @@ public final class Session {
         return (Admin) profile;
     }
 
-    /** Keeps the cached profile in step after the user edits it. */
+    // Keeps the cached profile in step after the user edits it.
     public static void refreshProfile(Person person) {
         profile = person;
     }

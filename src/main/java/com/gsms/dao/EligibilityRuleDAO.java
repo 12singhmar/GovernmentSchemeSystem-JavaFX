@@ -5,12 +5,12 @@ import com.gsms.model.EligibilityRule;
 
 import java.sql.Connection;
 
-/** Rules are read through SchemeDAO's join; this DAO only writes them. */
+// Rules are read together with the scheme in SchemeDAO. This class only saves them.
 public class EligibilityRuleDAO extends JdbcDAO {
 
-    /** Insert the scheme's rule, or replace it if one already exists (one rule per scheme). */
+    // One rule per scheme: insert it, or replace the existing one.
     public void save(Connection con, EligibilityRule r) throws DataAccessException {
-        update(con, "INSERT INTO scheme_eligibility_rules (scheme_id, min_age, max_age, max_income, min_income,"
+        execute(con, "INSERT INTO scheme_eligibility_rules (scheme_id, min_age, max_age, max_income, min_income,"
                         + " allowed_categories, location_type, gender_restriction, min_land_acres)"
                         + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
                         + " ON CONFLICT(scheme_id) DO UPDATE SET min_age = excluded.min_age, max_age = excluded.max_age,"

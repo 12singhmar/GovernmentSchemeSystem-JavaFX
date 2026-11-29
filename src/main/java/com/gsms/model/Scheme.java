@@ -2,7 +2,7 @@ package com.gsms.model;
 
 import java.time.LocalDate;
 
-/** A government scheme, together with its eligibility rule and fund pool. */
+// A government scheme, together with its eligibility rule and fund pool.
 public class Scheme {
 
     private int id;
@@ -23,7 +23,7 @@ public class Scheme {
     private EligibilityRule rule;
     private FundPool fundPool;
 
-    /** Active, already launched and not past its end date. */
+    // Active, already launched and not past its end date.
     public boolean isOpenOn(LocalDate day) {
         return active
                 && (launchDate == null || !launchDate.isAfter(day))

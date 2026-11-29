@@ -7,12 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/**
- * Collects every input problem, then throws them together:
- * <pre>
- *   new Validator().required("Name", name).aadhaar(aadhaar).throwIfInvalid();
- * </pre>
- */
+// Collects every problem in a form, then throwIfInvalid() reports them all at once.
 public class Validator {
 
     private static final Pattern AADHAAR = Pattern.compile("\\d{12}");
@@ -119,7 +114,7 @@ public class Validator {
         }
     }
 
-    /** Parses a number typed into a form; adds an error and returns the fallback if it is not one. */
+    // Parses a number typed into a form; adds an error and returns the fallback if it is not one.
     public double parseDouble(String field, String text, double fallback) {
         if (isBlank(text)) {
             error(field + " is required.");

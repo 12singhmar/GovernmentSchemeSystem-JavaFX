@@ -14,7 +14,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 
-/** Approved applications waiting for payment, and the department's payment history. */
+// Approved applications waiting for payment, and the department's payment history.
 public class DisbursementScreen {
 
     private final DashboardShell shell;

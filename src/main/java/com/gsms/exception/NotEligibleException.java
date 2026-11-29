@@ -4,7 +4,7 @@ import com.gsms.model.EligibilityResult;
 
 import java.util.List;
 
-/** Thrown when a citizen fails one or more of a scheme's rules (or the scheme is closed). */
+// Thrown when a citizen fails one or more of a scheme's rules (or the scheme is closed).
 public class NotEligibleException extends GsmsException {
 
     private final List<String> reasons;

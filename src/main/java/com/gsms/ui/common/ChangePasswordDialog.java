@@ -30,15 +30,14 @@ public final class ChangePasswordDialog {
         Ui.addRow(form, "Confirm new password", confirm);
         d.getDialogPane().setContent(form);
         d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        d.showAndWait().ifPresent(b -> {
-            if (b == ButtonType.OK) {
-                try {
-                    new AuthService().changePassword(current.getText(), next.getText(), confirm.getText());
-                    AlertHelper.info("Password changed", "Use the new password next time you log in.");
-                } catch (GsmsException e) {
-                    AlertHelper.showError(e);
-                }
+        d.showAndWait();
+        if (d.getResult() == ButtonType.OK) {
+            try {
+                new AuthService().changePassword(current.getText(), next.getText(), confirm.getText());
+                AlertHelper.info("Password changed", "Use the new password next time you log in.");
+            } catch (GsmsException e) {
+                AlertHelper.showError(e);
             }
-        });
+        }
     }
 }

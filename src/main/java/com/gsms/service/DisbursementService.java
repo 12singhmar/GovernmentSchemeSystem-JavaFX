@@ -19,6 +19,7 @@ import com.gsms.model.FundPool;
 import com.gsms.model.Officer;
 import com.gsms.model.Scheme;
 import com.gsms.util.ConfigLoader;
+import com.gsms.util.DBConnection;
 import com.gsms.util.LoggerUtil;
 import com.gsms.util.Session;
 
@@ -28,16 +29,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.logging.Logger;
 
-/**
- * Pays an approved application (replaces trg_fund_pool_update and the payment half of
- * approve_application). Payment row, pool deduction, status change and audit row are
- * one transaction.
- */
+// Paying an approved application: the payment row, the fund pool update, the status change
+// and the audit row are saved together, or not at all.
 public class DisbursementService {
 
     private static final Logger LOG = LoggerUtil.getLogger(DisbursementService.class);
 
-    /** config.properties switch used to demonstrate rollback: fails after the pool was deducted. */
+    // Setting this to true in config.properties makes every payment fail half-way,
+    // so we can show in the demo that the transaction is rolled back.
     public static final String SIMULATE_FAILURE_KEY = "debug.simulate.disbursement.failure";
 
     private final ApplicationDAO applicationDAO = new ApplicationDAO();
@@ -47,23 +46,35 @@ public class DisbursementService {
     private final SchemeDAO schemeDAO = new SchemeDAO();
     private final AuditDAO auditDAO = new AuditDAO();
 
+    // Called from the officer's Payments page.
     public Disbursement disburse(int applicationId) throws GsmsException {
         Officer me = Session.requireOfficer();
         String actor = Session.getUsername();
-        Disbursement d = Transaction.run("disburse", con -> {
-            Application a = applicationDAO.findById(con, applicationId)
-                    .orElseThrow(() -> new InvalidOperationException("Application " + applicationId + " not found."));
+
+        Connection con = DBConnection.begin();
+        Disbursement d;
+        try {
+            Application a = applicationDAO.findById(con, applicationId);
+            if (a == null) {
+                throw new InvalidOperationException("Application " + applicationId + " not found.");
+            }
             if (a.getSchemeDepartmentId() != me.getDepartmentId()) {
                 throw new InvalidOperationException("This application belongs to another department.");
             }
-            return disburse(con, a, me, actor);
-        });
-        LOG.info("Disbursed " + d.getAmount() + " for application " + applicationId + " ref " + d.getTransactionRef());
+            d = pay(con, a, me, actor);
+            DBConnection.commit(con);
+        } catch (GsmsException | RuntimeException e) {
+            DBConnection.rollback(con);
+            LOG.warning("Payment for application " + applicationId + " rolled back: " + e.getMessage());
+            throw e;
+        }
+        LOG.info("Paid " + d.getAmount() + " for application " + applicationId + ", ref " + d.getTransactionRef());
         return d;
     }
 
-    /** Runs inside the caller's transaction (also used by "Approve and disburse"). */
-    Disbursement disburse(Connection con, Application a, Officer officer, String actor) throws GsmsException {
+    // Does the actual payment on the caller's connection. ApplicationService uses this
+    // too for "Approve and pay", so both steps end up in one transaction.
+    Disbursement pay(Connection con, Application a, Officer officer, String actor) throws GsmsException {
         if (a.getStatus() != ApplicationStatus.APPROVED) {
             throw new InvalidOperationException("Only approved applications can be paid. This one is "
                     + a.getStatus().label() + ".");
@@ -72,13 +83,15 @@ public class DisbursementService {
         if (amount <= 0) {
             throw new InvalidOperationException("Approved amount is missing.");
         }
-        Scheme scheme = schemeDAO.findById(con, a.getSchemeId()).orElseThrow();
-        FundPool pool = fundDAO.findByScheme(con, a.getSchemeId())
-                .orElseThrow(() -> new InvalidOperationException("Scheme has no fund pool."));
+        Scheme scheme = schemeDAO.findById(con, a.getSchemeId());
+        FundPool pool = fundDAO.findByScheme(con, a.getSchemeId());
+        if (pool == null) {
+            throw new InvalidOperationException("Scheme has no fund pool.");
+        }
         if (!pool.canPay(amount)) {
             throw new InsufficientFundException(scheme.getName(), pool.getRemaining(), amount);
         }
-        Citizen c = citizenDAO.findById(con, a.getCitizenId()).orElseThrow();
+        Citizen c = citizenDAO.findById(con, a.getCitizenId());
 
         Disbursement d = new Disbursement();
         d.setApplicationId(a.getId());
@@ -105,6 +118,7 @@ public class DisbursementService {
         }
         auditDAO.log(con, new AuditEntry(a.getId(), old, ApplicationStatus.DISBURSED, actor,
                 "Paid " + String.format("%.2f", amount) + " ref " + d.getTransactionRef()));
+
         d.setSchemeName(scheme.getName());
         d.setCitizenName(c.getFullName());
         d.setDisbursementDate(LocalDate.now());

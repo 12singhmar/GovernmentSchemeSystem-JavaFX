@@ -18,7 +18,7 @@ public class EligibilityRule {
     private String genderRestriction = "ALL";
     private double minLandAcres;
 
-    /** "SC,ST" gives {SC, ST}; "ALL" gives an empty set, meaning everyone. */
+    // "SC,ST" gives {SC, ST}; "ALL" gives an empty set, meaning everyone.
     public Set<String> getCategorySet() {
         Set<String> set = new HashSet<>();
         if (allowedCategories == null || allowedCategories.equalsIgnoreCase("ALL")) {
@@ -30,7 +30,7 @@ public class EligibilityRule {
         return set;
     }
 
-    /** One-line summary for tables and the details screen. */
+    // One-line summary for tables and the details screen.
     public String describe() {
         StringBuilder sb = new StringBuilder("Age " + minAge + "-" + maxAge);
         if (maxIncome != null) {

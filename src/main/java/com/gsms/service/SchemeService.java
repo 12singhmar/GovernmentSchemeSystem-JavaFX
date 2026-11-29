@@ -9,7 +9,7 @@ import com.gsms.model.Scheme;
 
 import java.util.List;
 
-/** Read-only scheme and department lookups, open to every role. */
+// Read-only scheme and department lookups, open to every role.
 public class SchemeService {
 
     private final SchemeDAO schemeDAO = new SchemeDAO();
@@ -20,7 +20,11 @@ public class SchemeService {
     }
 
     public Scheme getScheme(int id) throws GsmsException {
-        return schemeDAO.findById(id).orElseThrow(() -> new InvalidOperationException("Scheme " + id + " not found."));
+        Scheme s = schemeDAO.findById(id);
+        if (s == null) {
+            throw new InvalidOperationException("Scheme " + id + " not found.");
+        }
+        return s;
     }
 
     public List<Department> departments() throws GsmsException {

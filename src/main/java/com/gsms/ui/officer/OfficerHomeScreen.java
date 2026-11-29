@@ -9,19 +9,12 @@ import com.gsms.service.ApplicationService;
 import com.gsms.service.SchemeService;
 import com.gsms.ui.common.DashboardShell;
 import com.gsms.ui.common.Ui;
-import com.gsms.util.Fmt;
 import com.gsms.util.Session;
-import javafx.collections.FXCollections;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.ProgressBar;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.layout.HBox;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 public class OfficerHomeScreen {
 
@@ -41,13 +34,6 @@ public class OfficerHomeScreen {
                 submitted++;
             }
         }
-        int toPay = apps.awaitingDisbursement().size();
-        int processed = apps.processedForMyDepartment().size();
-
-        HBox stats = Ui.summaryRow("New", String.valueOf(submitted),
-                "Under review", String.valueOf(pending.size() - submitted),
-                "Awaiting payment", String.valueOf(toPay),
-                "Decided", String.valueOf(processed));
 
         List<Scheme> mine = new ArrayList<>();
         for (Scheme s : new SchemeService().allSchemes()) {
@@ -55,41 +41,20 @@ public class OfficerHomeScreen {
                 mine.add(s);
             }
         }
-        TableView<Scheme> pools = Ui.table("Your department has no schemes.");
-        pools.getColumns().add(Ui.col("Scheme", Scheme::getName, 230));
-        pools.getColumns().add(Ui.col("Budget", s -> Fmt.money(s.getFundPool().getTotalBudget()), 170));
-        pools.getColumns().add(Ui.col("Remaining", s -> Fmt.money(s.getFundPool().getRemaining()), 170));
-        TableColumn<Scheme, Double> used = new TableColumn<>("Used");
-        used.setCellValueFactory(c -> new javafx.beans.property.ReadOnlyObjectWrapper<>(
-                c.getValue().getFundPool().getUtilisationPercent()));
-        used.setCellFactory(c -> new TableCell<>() {
-            private final ProgressBar bar = new ProgressBar();
-
-            @Override
-            protected void updateItem(Double v, boolean empty) {
-                super.updateItem(v, empty);
-                if (empty || v == null) {
-                    setGraphic(null);
-                    setText(null);
-                } else {
-                    bar.setProgress(v / 100.0);
-                    bar.setPrefWidth(90);
-                    setGraphic(bar);
-                    setText(Fmt.percent(v));
-                }
-            }
-        });
-        used.setPrefWidth(170);
-        pools.getColumns().add(used);
-        pools.setItems(FXCollections.observableArrayList(mine));
-        pools.setPrefHeight(200);
 
         Button review = Ui.button("Open pending applications", "primary");
         review.setOnAction(e -> shell.open("Pending Applications"));
 
         return Ui.page(me.getFullName(),
-                Ui.orDash(me.getDesignation()) + ", " + me.getDepartmentName() + ". "
+                Ui.orDash(me.getDesignation()) + "  ·  " + me.getDepartmentName() + "  ·  "
                         + Ui.orDash(me.getAssignedDistrict()) + ", " + Ui.orDash(me.getAssignedState()),
-                stats, Ui.sectionTitle("Scheme budgets"), pools, Ui.row(review));
+                Ui.stats(
+                        Ui.stat("New", String.valueOf(submitted), ""),
+                        Ui.stat("Under review", String.valueOf(pending.size() - submitted), "amber"),
+                        Ui.stat("Awaiting payment", String.valueOf(apps.awaitingDisbursement().size()), "green"),
+                        Ui.stat("Decided", String.valueOf(apps.processedForMyDepartment().size()), "")),
+                Ui.sectionTitle("Budget used by your department's schemes"),
+                Ui.card(Ui.fundBars(mine)),
+                Ui.row(review));
     }
 }

@@ -3,7 +3,7 @@ package com.gsms.exception;
 import java.util.Collections;
 import java.util.List;
 
-/** Bad form input. Carries every problem found so the user can fix them all at once. */
+// Bad form input. Carries every problem found so the user can fix them all at once.
 public class ValidationException extends GsmsException {
 
     private final List<String> errors;

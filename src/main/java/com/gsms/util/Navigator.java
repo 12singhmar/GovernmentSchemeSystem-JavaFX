@@ -12,7 +12,7 @@ import javafx.stage.Stage;
 
 import java.net.URL;
 
-/** Swaps the main window between the login screen, registration and the role's dashboard. */
+// Swaps the main window between the login screen, registration and the role's dashboard.
 public final class Navigator {
 
     private static Stage stage;
@@ -45,7 +45,7 @@ public final class Navigator {
         setRoot(new RegisterView().build());
     }
 
-    /** The logged-in user's role decides which dashboard opens. */
+    // The logged-in user's role decides which dashboard opens.
     public static void showDashboard() {
         switch (Session.getAccount().getRole()) {
             case CITIZEN:

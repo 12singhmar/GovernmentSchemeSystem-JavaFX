@@ -1,9 +1,6 @@
 package com.gsms.exception;
 
-/**
- * Base of the GSMS exception hierarchy. Checked, so callers must handle it;
- * the UI catches it and shows getMessage() in an alert.
- */
+// Parent of all our exceptions. It is a checked exception, so the compiler makes callers handle it.
 public class GsmsException extends Exception {
 
     public GsmsException(String message) {

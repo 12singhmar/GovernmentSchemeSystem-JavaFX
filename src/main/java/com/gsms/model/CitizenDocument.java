@@ -15,7 +15,7 @@ public class CitizenDocument {
     private String status = "PENDING";
     private Integer verifiedBy;
 
-    /** "INCOME_CERT" -> "Income certificate", for display. */
+    // "INCOME_CERT" -> "Income certificate", for display.
     public static String typeLabel(String type) {
         switch (type) {
             case "AADHAAR": return "Aadhaar card";

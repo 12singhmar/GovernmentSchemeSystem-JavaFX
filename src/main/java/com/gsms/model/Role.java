@@ -1,6 +1,6 @@
 package com.gsms.model;
 
-/** The three kinds of user. Stored as text in user_account.role. */
+// The three kinds of user. Stored as text in user_account.role.
 public enum Role {
     CITIZEN, OFFICER, ADMIN;
 

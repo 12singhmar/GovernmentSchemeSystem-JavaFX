@@ -13,11 +13,12 @@ import com.gsms.model.Officer;
 import com.gsms.model.Person;
 import com.gsms.model.Role;
 import com.gsms.model.UserAccount;
+import com.gsms.util.DBConnection;
 import com.gsms.util.LoggerUtil;
 import com.gsms.util.Session;
 import com.gsms.util.Validator;
 
-import java.util.Optional;
+import java.sql.Connection;
 import java.util.logging.Logger;
 
 public class AuthService {
@@ -28,18 +29,17 @@ public class AuthService {
     private final CitizenDAO citizenDAO = new CitizenDAO();
     private final OfficerDAO officerDAO = new OfficerDAO();
 
-    /** Checks the credentials, loads the user's profile and starts the Session. */
+    // Checks the credentials, loads the user's profile and starts the Session.
     public UserAccount login(String username, String password) throws GsmsException {
         if (Validator.isBlank(username) || Validator.isBlank(password)) {
             throw new InvalidLoginException("Enter your username and password.");
         }
-        Optional<UserAccount> found = userDAO.findByUsername(username);
-        // Same message for unknown user and wrong password, so usernames cannot be probed.
-        if (found.isEmpty() || !found.get().getPassword().equals(password)) {
+        UserAccount user = userDAO.findByUsername(username);
+        // same message for an unknown user and a wrong password, so nobody can guess usernames
+        if (user == null || !user.getPassword().equals(password)) {
             LOG.info("Failed login for '" + username.trim() + "'");
             throw new InvalidLoginException("Wrong username or password.");
         }
-        UserAccount user = found.get();
         if (!user.isActive()) {
             throw new InvalidLoginException("This account has been disabled. Contact the administrator.");
         }
@@ -47,12 +47,16 @@ public class AuthService {
         Person profile;
         switch (user.getRole()) {
             case CITIZEN:
-                profile = citizenDAO.findById(user.getCitizenId())
-                        .orElseThrow(() -> new InvalidLoginException("Citizen profile is missing."));
+                profile = citizenDAO.findById(user.getCitizenId());
+                if (profile == null) {
+                    throw new InvalidLoginException("Citizen profile is missing.");
+                }
                 break;
             case OFFICER:
-                Officer officer = officerDAO.findById(user.getOfficerId())
-                        .orElseThrow(() -> new InvalidLoginException("Officer profile is missing."));
+                Officer officer = officerDAO.findById(user.getOfficerId());
+                if (officer == null) {
+                    throw new InvalidLoginException("Officer profile is missing.");
+                }
                 if (!officer.isActive()) {
                     throw new InvalidLoginException("This officer account is inactive.");
                 }
@@ -72,7 +76,7 @@ public class AuthService {
         Session.end();
     }
 
-    /** Self-registration: creates the citizen row and its login in one transaction. */
+    // Self-registration: creates the citizen row and its login in one transaction.
     public UserAccount registerCitizen(Citizen c, String username, String password, String confirm)
             throws GsmsException {
         Validator v = CitizenService.validateCitizen(c, true);
@@ -84,21 +88,23 @@ public class AuthService {
         }
         v.throwIfInvalid();
 
+        // the citizen row and the login are saved together, or not at all
+        Connection con = DBConnection.begin();
         try {
-            return Transaction.run("register citizen", con -> {
-                int citizenId = citizenDAO.insert(con, c);
-                UserAccount u = new UserAccount();
-                u.setUsername(username.trim());
-                u.setPassword(password);
-                u.setRole(Role.CITIZEN);
-                u.setCitizenId(citizenId);
-                u.setUserId(userDAO.insert(con, u));
-                c.setId(citizenId);
-                LOG.info("Registered citizen " + citizenId + " as " + u.getUsername());
-                return u;
-            });
-        } catch (DataAccessException e) {
-            if (e.isUniqueViolation()) {
+            int citizenId = citizenDAO.insert(con, c);
+            UserAccount u = new UserAccount();
+            u.setUsername(username.trim());
+            u.setPassword(password);
+            u.setRole(Role.CITIZEN);
+            u.setCitizenId(citizenId);
+            u.setUserId(userDAO.insert(con, u));
+            DBConnection.commit(con);
+            c.setId(citizenId);
+            LOG.info("Registered citizen " + citizenId + " as " + u.getUsername());
+            return u;
+        } catch (GsmsException | RuntimeException e) {
+            DBConnection.rollback(con);
+            if (e instanceof DataAccessException && ((DataAccessException) e).isUniqueViolation()) {
                 throw new ValidationException("Username, Aadhaar or bank account is already registered.");
             }
             throw e;
@@ -110,8 +116,10 @@ public class AuthService {
         if (user == null) {
             throw new InvalidLoginException("Please log in first.");
         }
-        UserAccount fresh = userDAO.findByUsername(user.getUsername())
-                .orElseThrow(() -> new InvalidLoginException("Account not found."));
+        UserAccount fresh = userDAO.findByUsername(user.getUsername());
+        if (fresh == null) {
+            throw new InvalidLoginException("Account not found.");
+        }
         Validator v = new Validator();
         v.check(fresh.getPassword().equals(current), "Current password is wrong.");
         v.password(newPassword, confirm);

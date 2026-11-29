@@ -27,7 +27,7 @@ public class Citizen extends Person {
         return Role.CITIZEN;
     }
 
-    /** Age is derived from date of birth (the Oracle table stored it, which goes stale). */
+    // Age is derived from date of birth (the Oracle table stored it, which goes stale).
     public int getAge() {
         return getAgeOn(LocalDate.now());
     }

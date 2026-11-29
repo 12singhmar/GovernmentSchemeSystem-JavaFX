@@ -19,7 +19,7 @@ import java.io.File;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Pick a report, view it in a table, export it as CSV or a text report. */
+// Pick a report, view it in a table, export it as CSV or a text report.
 public class ReportsScreen {
 
     private final ReportService reports = new ReportService();

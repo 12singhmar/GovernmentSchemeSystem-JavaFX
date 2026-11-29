@@ -2,7 +2,7 @@ package com.gsms.exception;
 
 import java.sql.SQLException;
 
-/** Wraps an SQLException (or I/O problem with the database) so upper layers never see JDBC types. */
+// Wraps an SQLException (or I/O problem with the database) so upper layers never see JDBC types.
 public class DataAccessException extends GsmsException {
 
     public DataAccessException(String message) {
@@ -18,7 +18,7 @@ public class DataAccessException extends GsmsException {
                 ? getCause().getMessage() : "";
     }
 
-    /** True when SQLite rejected the row because of a UNIQUE constraint or unique index. */
+    // True when SQLite rejected the row because of a UNIQUE constraint or unique index.
     public boolean isUniqueViolation() {
         return sqlMessage().contains("UNIQUE constraint failed");
     }

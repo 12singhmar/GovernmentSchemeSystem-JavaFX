@@ -7,13 +7,14 @@ import com.gsms.model.Scheme;
 import com.gsms.util.DBConnection;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
-/** Schemes are always loaded together with their department name, eligibility rule and fund pool. */
-public class SchemeDAO extends JdbcDAO implements BaseDAO<Scheme> {
+// A scheme is always loaded together with its department, eligibility rule and fund pool.
+public class SchemeDAO extends JdbcDAO {
 
     private static final String SELECT =
             "SELECT s.*, d.department_name, d.ministry,"
@@ -25,7 +26,7 @@ public class SchemeDAO extends JdbcDAO implements BaseDAO<Scheme> {
             + " LEFT JOIN scheme_eligibility_rules r ON r.scheme_id = s.scheme_id"
             + " LEFT JOIN scheme_fund_pool p ON p.scheme_id = s.scheme_id";
 
-    static Scheme map(ResultSet rs) throws SQLException {
+    private Scheme map(ResultSet rs) throws SQLException {
         Scheme s = new Scheme();
         s.setId(rs.getInt("scheme_id"));
         s.setName(rs.getString("scheme_name"));
@@ -69,67 +70,75 @@ public class SchemeDAO extends JdbcDAO implements BaseDAO<Scheme> {
         return s;
     }
 
-    @Override
-    public Optional<Scheme> findById(int id) throws DataAccessException {
-        return queryOne(SELECT + " WHERE s.scheme_id = ?", SchemeDAO::map, id);
-    }
-
-    public Optional<Scheme> findById(Connection con, int id) throws DataAccessException {
-        return queryOne(con, SELECT + " WHERE s.scheme_id = ?", SchemeDAO::map, id);
-    }
-
-    @Override
-    public List<Scheme> findAll() throws DataAccessException {
-        return query(SELECT + " ORDER BY s.scheme_name", SchemeDAO::map);
-    }
-
-    public List<Scheme> findByDepartment(int departmentId) throws DataAccessException {
-        return query(SELECT + " WHERE s.department_id = ? ORDER BY s.scheme_name", SchemeDAO::map, departmentId);
-    }
-
-    @Override
-    public int insert(Scheme s) throws DataAccessException {
-        try (Connection con = DBConnection.getConnection()) {
-            return insert(con, s);
+    private List<Scheme> list(String sql, Object... values) throws DataAccessException {
+        List<Scheme> schemes = new ArrayList<>();
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = prepare(con, sql, values);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                schemes.add(map(rs));
+            }
         } catch (SQLException e) {
-            throw wrap(e, "insert scheme");
+            throw error(e);
+        }
+        return schemes;
+    }
+
+    // Returns null if there is no such scheme.
+    public Scheme findById(Connection con, int id) throws DataAccessException {
+        try (PreparedStatement ps = prepare(con, SELECT + " WHERE s.scheme_id = ?", id);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return map(rs);
+            }
+            return null;
+        } catch (SQLException e) {
+            throw error(e);
         }
     }
 
+    public Scheme findById(int id) throws DataAccessException {
+        try (Connection con = DBConnection.getConnection()) {
+            return findById(con, id);
+        } catch (SQLException e) {
+            throw error(e);
+        }
+    }
+
+    public List<Scheme> findAll() throws DataAccessException {
+        return list(SELECT + " ORDER BY s.scheme_name");
+    }
+
+    public List<Scheme> findByDepartment(int departmentId) throws DataAccessException {
+        return list(SELECT + " WHERE s.department_id = ? ORDER BY s.scheme_name", departmentId);
+    }
+
     public int insert(Connection con, Scheme s) throws DataAccessException {
-        return insert(con, "INSERT INTO scheme (scheme_name, scheme_code, department_id, scheme_type, description,"
+        execute(con, "INSERT INTO scheme (scheme_name, scheme_code, department_id, scheme_type, description,"
                         + " launch_date, end_date, base_benefit_amount, max_benefit_amount, applicable_states, is_active)"
                         + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 s.getName(), s.getCode(), s.getDepartmentId(), s.getSchemeType(), s.getDescription(),
                 s.getLaunchDate(), s.getEndDate(), s.getBaseBenefitAmount(), s.getMaxBenefitAmount(),
                 s.getApplicableStates(), s.isActive());
-    }
-
-    @Override
-    public boolean update(Scheme s) throws DataAccessException {
-        try (Connection con = DBConnection.getConnection()) {
-            return update(con, s);
-        } catch (SQLException e) {
-            throw wrap(e, "update scheme");
-        }
+        return lastInsertId(con);
     }
 
     public boolean update(Connection con, Scheme s) throws DataAccessException {
-        return update(con, "UPDATE scheme SET scheme_name = ?, scheme_code = ?, department_id = ?, scheme_type = ?,"
+        int rows = execute(con, "UPDATE scheme SET scheme_name = ?, scheme_code = ?, department_id = ?, scheme_type = ?,"
                         + " description = ?, launch_date = ?, end_date = ?, base_benefit_amount = ?,"
                         + " max_benefit_amount = ?, applicable_states = ?, is_active = ? WHERE scheme_id = ?",
                 s.getName(), s.getCode(), s.getDepartmentId(), s.getSchemeType(), s.getDescription(),
                 s.getLaunchDate(), s.getEndDate(), s.getBaseBenefitAmount(), s.getMaxBenefitAmount(),
-                s.getApplicableStates(), s.isActive(), s.getId()) == 1;
+                s.getApplicableStates(), s.isActive(), s.getId());
+        return rows == 1;
     }
 
     public boolean setActive(int schemeId, boolean active) throws DataAccessException {
-        return update("UPDATE scheme SET is_active = ? WHERE scheme_id = ?", active, schemeId) == 1;
+        return execute("UPDATE scheme SET is_active = ? WHERE scheme_id = ?", active, schemeId) == 1;
     }
 
-    /** Fails with a foreign-key error if applications exist; rule and pool rows cascade. */
-    @Override
+    // The database refuses this if the scheme has applications. Its rule and fund pool are deleted with it.
     public boolean delete(int id) throws DataAccessException {
-        return update("DELETE FROM scheme WHERE scheme_id = ?", id) == 1;
+        return execute("DELETE FROM scheme WHERE scheme_id = ?", id) == 1;
     }
 }

@@ -2,15 +2,18 @@ package com.gsms.dao;
 
 import com.gsms.exception.DataAccessException;
 import com.gsms.model.Department;
+import com.gsms.util.DBConnection;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
-public class DepartmentDAO extends JdbcDAO implements BaseDAO<Department> {
+public class DepartmentDAO extends JdbcDAO {
 
-    private static Department map(ResultSet rs) throws SQLException {
+    private Department map(ResultSet rs) throws SQLException {
         Department d = new Department();
         d.setId(rs.getInt("department_id"));
         d.setName(rs.getString("department_name"));
@@ -21,31 +24,39 @@ public class DepartmentDAO extends JdbcDAO implements BaseDAO<Department> {
         return d;
     }
 
-    @Override
-    public Optional<Department> findById(int id) throws DataAccessException {
-        return queryOne("SELECT * FROM department WHERE department_id = ?", DepartmentDAO::map, id);
-    }
-
-    @Override
     public List<Department> findAll() throws DataAccessException {
-        return query("SELECT * FROM department ORDER BY department_name", DepartmentDAO::map);
+        List<Department> departments = new ArrayList<>();
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = prepare(con, "SELECT * FROM department ORDER BY department_name");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                departments.add(map(rs));
+            }
+        } catch (SQLException e) {
+            throw error(e);
+        }
+        return departments;
     }
 
-    @Override
     public int insert(Department d) throws DataAccessException {
-        return insert("INSERT INTO department (department_name, department_code, ministry, head_name, established_year)"
-                + " VALUES (?, ?, ?, ?, ?)", d.getName(), d.getCode(), d.getMinistry(), d.getHeadName(), d.getEstablishedYear());
+        try (Connection con = DBConnection.getConnection()) {
+            execute(con, "INSERT INTO department (department_name, department_code, ministry, head_name, established_year)"
+                    + " VALUES (?, ?, ?, ?, ?)", d.getName(), d.getCode(), d.getMinistry(), d.getHeadName(),
+                    d.getEstablishedYear());
+            return lastInsertId(con);
+        } catch (SQLException e) {
+            throw error(e);
+        }
     }
 
-    @Override
     public boolean update(Department d) throws DataAccessException {
-        return update("UPDATE department SET department_name = ?, department_code = ?, ministry = ?, head_name = ?,"
+        int rows = execute("UPDATE department SET department_name = ?, department_code = ?, ministry = ?, head_name = ?,"
                         + " established_year = ? WHERE department_id = ?",
-                d.getName(), d.getCode(), d.getMinistry(), d.getHeadName(), d.getEstablishedYear(), d.getId()) == 1;
+                d.getName(), d.getCode(), d.getMinistry(), d.getHeadName(), d.getEstablishedYear(), d.getId());
+        return rows == 1;
     }
 
-    @Override
     public boolean delete(int id) throws DataAccessException {
-        return update("DELETE FROM department WHERE department_id = ?", id) == 1;
+        return execute("DELETE FROM department WHERE department_id = ?", id) == 1;
     }
 }

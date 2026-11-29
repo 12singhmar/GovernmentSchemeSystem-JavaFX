@@ -13,6 +13,9 @@ import javafx.collections.transformation.FilteredList;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -20,7 +23,7 @@ import javafx.scene.control.TextField;
 import java.util.List;
 import java.util.TreeSet;
 
-/** Applications waiting for a decision, most vulnerable applicants first. */
+// Applications waiting for a decision, most vulnerable applicants first.
 public class PendingApplicationsScreen {
 
     private final DashboardShell shell;
@@ -60,7 +63,8 @@ public class PendingApplicationsScreen {
         table.getColumns().add(Ui.col("Scheme", Application::getSchemeName, 220));
         table.getColumns().add(Ui.col("Applied on", a -> Fmt.date(a.getApplyDate()), 100));
         table.getColumns().add(Ui.statusCol(Application::getStatus));
-        table.getColumns().add(Ui.col("Reviewing officer", Application::getOfficerName, 160));
+        table.getColumns().add(Ui.col("Reviewing officer", Application::getOfficerName, 150));
+        table.getColumns().add(reviewColumn());
         table.setItems(filtered);
         table.setRowFactory(t -> {
             TableRow<Application> row = new TableRow<>();
@@ -72,13 +76,31 @@ public class PendingApplicationsScreen {
             return row;
         });
 
-        Button review = Ui.button("Review", "primary");
-        review.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
-        review.setOnAction(e -> openReview(table.getSelectionModel().getSelectedItem()));
-
         return Ui.page("Pending Applications",
                 "Highest priority first.",
-                Ui.row(search, scheme), table, Ui.row(review));
+                Ui.row(search, scheme), table);
+    }
+
+    // A Review button in every row.
+    private TableColumn<Application, Application> reviewColumn() {
+        TableColumn<Application, Application> c = new TableColumn<>("Action");
+        c.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue()));
+        c.setCellFactory(col -> new TableCell<>() {
+            private final Button b = new Button("Review");
+
+            {
+                b.getStyleClass().addAll("outline", "small");
+                b.setOnAction(e -> openReview(getItem()));
+            }
+
+            @Override
+            protected void updateItem(Application a, boolean empty) {
+                super.updateItem(a, empty);
+                setGraphic(empty || a == null ? null : b);
+            }
+        });
+        c.setPrefWidth(90);
+        return c;
     }
 
     private void openReview(Application a) {

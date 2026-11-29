@@ -17,7 +17,7 @@ import com.gsms.util.Validator;
 import java.util.List;
 import java.util.logging.Logger;
 
-/** Citizen profile and documents. */
+// Citizen profile and documents.
 public class CitizenService {
 
     private static final Logger LOG = LoggerUtil.getLogger(CitizenService.class);
@@ -25,7 +25,7 @@ public class CitizenService {
     private final CitizenDAO citizenDAO = new CitizenDAO();
     private final DocumentDAO documentDAO = new DocumentDAO();
 
-    /** Shared by registration and profile edit. Identity fields are checked only when creating. */
+    // Shared by registration and profile edit. Identity fields are checked only when creating.
     static Validator validateCitizen(Citizen c, boolean creating) {
         Validator v = new Validator();
         v.required("Full name", c.getFullName()).maxLength("Full name", c.getFullName(), 100);
@@ -53,7 +53,11 @@ public class CitizenService {
 
     public Citizen myProfile() throws GsmsException {
         Citizen me = Session.requireCitizen();
-        return citizenDAO.findById(me.getId()).orElseThrow(() -> new InvalidOperationException("Profile not found."));
+        Citizen fresh = citizenDAO.findById(me.getId());
+        if (fresh == null) {
+            throw new InvalidOperationException("Profile not found.");
+        }
+        return fresh;
     }
 
     public Citizen updateProfile(Citizen edited) throws GsmsException {
@@ -66,7 +70,7 @@ public class CitizenService {
         }
         v.throwIfInvalid();
         citizenDAO.update(edited);
-        Citizen fresh = citizenDAO.findById(me.getId()).orElseThrow();
+        Citizen fresh = citizenDAO.findById(me.getId());
         Session.refreshProfile(fresh);
         LOG.info("Citizen " + me.getId() + " updated profile");
         return fresh;
@@ -101,7 +105,7 @@ public class CitizenService {
         }
     }
 
-    /** Officer or admin looking at an applicant's documents. */
+    // Officer or admin looking at an applicant's documents.
     public List<CitizenDocument> documentsOf(int citizenId) throws GsmsException {
         if (Session.getAccount() == null || Session.getAccount().getRole() == Role.CITIZEN) {
             throw new InvalidOperationException("Not allowed.");

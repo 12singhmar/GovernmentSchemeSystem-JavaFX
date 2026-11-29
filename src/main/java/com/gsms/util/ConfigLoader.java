@@ -10,10 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-/**
- * Reads config.properties once and serves values to the rest of the app.
- * Lookup order: JVM system property (-Ddb.path=...) -> ./config.properties -> built-in default.
- */
+// Reads config.properties once. A -D system property (e.g. -Ddb.path=...) overrides the file.
 public final class ConfigLoader {
 
     private static final String FILE_NAME = "config.properties";

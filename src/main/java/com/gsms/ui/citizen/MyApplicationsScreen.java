@@ -16,7 +16,7 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
-/** Status tracking: the citizen's applications, with the full history of the selected one. */
+// Status tracking: the citizen's applications, with the full history of the selected one.
 public class MyApplicationsScreen {
 
     private final ApplicationService apps = new ApplicationService();
@@ -59,7 +59,7 @@ public class MyApplicationsScreen {
                 table, Ui.sectionTitle("Progress"), trackerBox, Ui.sectionTitle("History"), history);
     }
 
-    /** The rejection reason, or the citizen's own note. The seed's default "Self-applied" is not worth showing. */
+    // The rejection reason, or the citizen's own note. The seed's default "Self-applied" is not worth showing.
     private static String note(Application a) {
         if (a.getRejectionReason() != null) {
             return a.getRejectionReason();

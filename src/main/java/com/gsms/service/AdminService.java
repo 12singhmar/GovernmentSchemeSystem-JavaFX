@@ -21,6 +21,7 @@ import com.gsms.model.Officer;
 import com.gsms.model.Role;
 import com.gsms.model.Scheme;
 import com.gsms.model.UserAccount;
+import com.gsms.util.DBConnection;
 import com.gsms.util.LoggerUtil;
 import com.gsms.util.Session;
 import com.gsms.util.Validator;
@@ -29,11 +30,11 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.sql.Connection;
 import java.util.Set;
 import java.util.logging.Logger;
 
-/** Everything on the Admin dashboard. Every method checks the caller is an admin. */
+// Everything on the Admin dashboard. Every method checks the caller is an admin.
 public class AdminService {
 
     private static final Logger LOG = LoggerUtil.getLogger(AdminService.class);
@@ -48,8 +49,7 @@ public class AdminService {
     private final UserDAO userDAO = new UserDAO();
     private final AuditDAO auditDAO = new AuditDAO();
 
-    // ================================================================ departments
-
+    // ---- departments ----
     public List<Department> departments() throws GsmsException {
         Session.requireAdmin();
         return departmentDAO.findAll();
@@ -93,47 +93,45 @@ public class AdminService {
         }
     }
 
-    // ================================================================ schemes, rules, fund pools
-
+    // ---- schemes, rules, fund pools ----
     public List<Scheme> schemes() throws GsmsException {
         Session.requireAdmin();
         return schemeDAO.findAll();
     }
 
-    /** Saves the scheme, its eligibility rule and its fund pool together (one transaction). */
     public Scheme saveScheme(Scheme s) throws GsmsException {
         Session.requireAdmin();
         validateScheme(s);
-        boolean creating = s.getId() == 0;
+        // the scheme, its rule and its budget are saved together, or not at all
+        Connection con = DBConnection.begin();
+        int schemeId = s.getId();
         try {
-            int id = Transaction.run("save scheme", con -> {
-                int schemeId = s.getId();
-                if (creating) {
-                    schemeId = schemeDAO.insert(con, s);
-                } else {
-                    schemeDAO.update(con, s);
-                }
-                s.getRule().setSchemeId(schemeId);
-                ruleDAO.save(con, s.getRule());
+            if (schemeId == 0) {
+                schemeId = schemeDAO.insert(con, s);
+            } else {
+                schemeDAO.update(con, s);
+            }
+            s.getRule().setSchemeId(schemeId);
+            ruleDAO.save(con, s.getRule());
 
-                FundPool pool = s.getFundPool();
-                pool.setSchemeId(schemeId);
-                Optional<FundPool> existing = fundDAO.findByScheme(con, schemeId);
-                if (existing.isPresent() && pool.getTotalBudget() < existing.get().getDisbursedAmount()) {
-                    throw new ValidationException(String.format(
-                            "Budget cannot be lower than the Rs.%,.2f already paid out.", existing.get().getDisbursedAmount()));
-                }
-                fundDAO.saveBudget(con, pool);
-                return schemeId;
-            });
-            LOG.info("Scheme " + id + " saved by " + Session.getUsername());
-            return schemeDAO.findById(id).orElseThrow();
-        } catch (DataAccessException e) {
-            if (e.isUniqueViolation()) {
+            FundPool pool = s.getFundPool();
+            pool.setSchemeId(schemeId);
+            FundPool existing = fundDAO.findByScheme(con, schemeId);
+            if (existing != null && pool.getTotalBudget() < existing.getDisbursedAmount()) {
+                throw new ValidationException(String.format(
+                        "Budget cannot be lower than the Rs.%,.2f already paid out.", existing.getDisbursedAmount()));
+            }
+            fundDAO.saveBudget(con, pool);
+            DBConnection.commit(con);
+        } catch (GsmsException | RuntimeException e) {
+            DBConnection.rollback(con);
+            if (e instanceof DataAccessException && ((DataAccessException) e).isUniqueViolation()) {
                 throw new ValidationException("Another scheme already uses that name or code.");
             }
             throw e;
         }
+        LOG.info("Scheme " + schemeId + " saved by " + Session.getUsername());
+        return schemeDAO.findById(schemeId);
     }
 
     private void validateScheme(Scheme s) throws ValidationException {
@@ -190,14 +188,13 @@ public class AdminService {
         }
     }
 
-    // ================================================================ officers
-
+    // ---- officers ----
     public List<Officer> officers() throws GsmsException {
         Session.requireAdmin();
         return officerDAO.findAll();
     }
 
-    /** New officer: password required, and the officer row and login are created in one transaction. */
+    // New officer: password required, and the officer row and login are created in one transaction.
     public Officer saveOfficer(Officer o, String password) throws GsmsException {
         Session.requireAdmin();
         boolean creating = o.getId() == 0;
@@ -222,46 +219,51 @@ public class AdminService {
         v.throwIfInvalid();
 
         if (creating) {
-            int id = Transaction.run("create officer", con -> {
-                int officerId = officerDAO.insert(con, o);
+            // the officer and their login are saved together
+            Connection con = DBConnection.begin();
+            try {
+                o.setId(officerDAO.insert(con, o));
                 UserAccount u = new UserAccount();
                 u.setUsername(o.getEmployeeCode().trim().toLowerCase());
                 u.setPassword(password);
                 u.setRole(Role.OFFICER);
-                u.setOfficerId(officerId);
+                u.setOfficerId(o.getId());
                 userDAO.insert(con, u);
-                return officerId;
-            });
-            o.setId(id);
+                DBConnection.commit(con);
+            } catch (GsmsException | RuntimeException e) {
+                DBConnection.rollback(con);
+                throw e;
+            }
             LOG.info("Officer " + o.getEmployeeCode() + " created by " + Session.getUsername());
         } else {
             officerDAO.update(o);
-            Optional<UserAccount> login = userDAO.findByOfficerId(o.getId());
-            if (login.isPresent()) {
-                userDAO.setActive(login.get().getUserId(), o.isActive());
+            UserAccount login = userDAO.findByOfficerId(o.getId());
+            if (login != null) {
+                userDAO.setActive(login.getUserId(), o.isActive());
             }
             LOG.info("Officer " + o.getEmployeeCode() + " updated by " + Session.getUsername());
         }
-        return officerDAO.findById(o.getId()).orElseThrow();
+        return officerDAO.findById(o.getId());
     }
 
     public void resetOfficerPassword(int officerId, String newPassword) throws GsmsException {
         Session.requireAdmin();
         new Validator().password(newPassword, newPassword).throwIfInvalid();
-        UserAccount u = userDAO.findByOfficerId(officerId)
-                .orElseThrow(() -> new InvalidOperationException("This officer has no login."));
+        UserAccount u = userDAO.findByOfficerId(officerId);
+        if (u == null) {
+            throw new InvalidOperationException("This officer has no login.");
+        }
         userDAO.updatePassword(u.getUserId(), newPassword);
         LOG.info("Password reset for " + u.getUsername() + " by " + Session.getUsername());
     }
 
-    // ================================================================ citizens
-
+    // ---- citizens ----
     public List<Citizen> citizens(String search) throws GsmsException {
         Session.requireAdmin();
         return Validator.isBlank(search) ? citizenDAO.findAll() : citizenDAO.search(search);
     }
 
-    /** citizen id -> login, so the citizens table can show each account's state. */
+    // citizen id -> login, so the citizens table can show each account's state.
     public Map<Integer, UserAccount> citizenLogins() throws GsmsException {
         Session.requireAdmin();
         Map<Integer, UserAccount> map = new HashMap<>();
@@ -286,8 +288,7 @@ public class AdminService {
         LOG.info("Login " + userId + (active ? " enabled" : " disabled") + " by " + Session.getUsername());
     }
 
-    // ================================================================ audit
-
+    // ---- audit ----
     public List<AuditEntry> auditLog(String filter) throws GsmsException {
         Session.requireAdmin();
         return auditDAO.search(filter, 1000);

@@ -13,11 +13,10 @@ import javafx.scene.control.Label;
 import javafx.stage.Window;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** Every message box in the app goes through here, so wording and look stay consistent. */
+// Every message box in the app goes through here, so wording and look stay consistent.
 public final class AlertHelper {
 
     private static final Logger LOG = LoggerUtil.getLogger(AlertHelper.class);
@@ -37,7 +36,7 @@ public final class AlertHelper {
         show(Alert.AlertType.ERROR, "Error", header, message);
     }
 
-    /** Picks a header and a readable body for each exception type. */
+    // Picks a header and a readable body for each exception type.
     public static void showError(GsmsException e) {
         if (e instanceof ValidationException) {
             show(Alert.AlertType.WARNING, "Check the form", "Please correct these fields:",
@@ -63,8 +62,8 @@ public final class AlertHelper {
 
     public static boolean confirm(String header, String message) {
         Alert alert = build(Alert.AlertType.CONFIRMATION, "Confirm", header, message);
-        Optional<ButtonType> answer = alert.showAndWait();
-        return answer.isPresent() && answer.get() == ButtonType.OK;
+        alert.showAndWait();
+        return alert.getResult() == ButtonType.OK;
     }
 
     private static String bullets(List<String> lines) {

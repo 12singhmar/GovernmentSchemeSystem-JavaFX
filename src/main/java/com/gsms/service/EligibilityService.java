@@ -11,13 +11,10 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Java versions of the Oracle functions check_eligibility, calculate_benefit and
- * get_priority_score. Pure logic, no database access, so it is easy to unit test.
- */
+// Java versions of the Oracle functions check_eligibility, calculate_benefit and get_priority_score.
 public class EligibilityService {
 
-    /** Checks every rule and lists all failures (Oracle stopped at the first one). */
+    // Checks every rule and lists all failures (Oracle stopped at the first one).
     public EligibilityResult evaluate(Citizen c, Scheme s, LocalDate on) {
         EligibilityResult result = new EligibilityResult();
 
@@ -99,10 +96,8 @@ public class EligibilityService {
         return evaluate(c, s, LocalDate.now());
     }
 
-    /**
-     * Base amount scaled by income band, raised for SC/ST (+20%), OBC (+10%), rural (+8%)
-     * and senior citizens (+12%), capped at the scheme maximum. Same formula as the Oracle version.
-     */
+    // Base amount scaled by income band, raised for SC/ST (+20%), OBC (+10%), rural (+8%) and senior citizens
+    // (+12%), capped at the scheme maximum. Same formula as the Oracle version.
     public double calculateBenefit(Citizen c, Scheme s, LocalDate on) {
         double income = c.getAnnualIncome();
         double factor;
@@ -144,7 +139,7 @@ public class EligibilityService {
         return calculateBenefit(c, s, LocalDate.now());
     }
 
-    /** 0-100: lower income, SC/ST/OBC, rural and senior applicants are reviewed first. */
+    // 0-100: lower income, SC/ST/OBC, rural and senior applicants are reviewed first.
     public int priorityScore(Citizen c, LocalDate on) {
         double income = c.getAnnualIncome();
         int score;

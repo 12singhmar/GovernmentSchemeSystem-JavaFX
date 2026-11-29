@@ -1,6 +1,6 @@
 package com.gsms.exception;
 
-/** The scheme's fund pool cannot cover the benefit amount. */
+// The scheme's fund pool cannot cover the benefit amount.
 public class InsufficientFundException extends GsmsException {
 
     private final double available;

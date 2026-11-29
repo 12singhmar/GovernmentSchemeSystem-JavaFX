@@ -3,6 +3,7 @@ package com.gsms.ui.common;
 import com.gsms.model.ApplicationStatus;
 import com.gsms.model.AuditEntry;
 import com.gsms.model.EligibilityResult;
+import com.gsms.model.Scheme;
 import com.gsms.util.Fmt;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.geometry.Insets;
@@ -10,6 +11,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -28,13 +30,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/** Small builders so every screen looks the same without repeating layout code. */
+// Small builders so every screen looks the same without repeating layout code.
 public final class Ui {
 
     private Ui() {
     }
 
-    /** Text column whose value comes from a getter, e.g. col("Name", Citizen::getFullName, 180). */
+    // Text column whose value comes from a getter, e.g. col("Name", Citizen::getFullName, 180).
     public static <T> TableColumn<T, String> col(String title, Function<T, Object> getter, double width) {
         TableColumn<T, String> c = new TableColumn<>(title);
         c.setCellValueFactory(cell -> {
@@ -45,7 +47,7 @@ public final class Ui {
         return c;
     }
 
-    /** Numeric column that sorts as a number, shown with the given formatter. */
+    // Numeric column that sorts as a number, shown with the given formatter.
     public static <T> TableColumn<T, Double> numberCol(String title, Function<T, Double> getter,
                                                        Function<Double, String> format, double width) {
         TableColumn<T, Double> c = new TableColumn<>(title);
@@ -62,7 +64,7 @@ public final class Ui {
         return c;
     }
 
-    /** Status column: each cell shows a small coloured status label. */
+    // Status column: each cell shows a small coloured status label.
     public static <T> TableColumn<T, ApplicationStatus> statusCol(Function<T, ApplicationStatus> getter) {
         TableColumn<T, ApplicationStatus> c = new TableColumn<>("Status");
         c.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(getter.apply(cell.getValue())));
@@ -78,7 +80,7 @@ public final class Ui {
         return c;
     }
 
-    /** "Under review" with the colours of that stage (see .status-* in app.css). */
+    // "Under review" with the colours of that stage (see .status-* in app.css).
     public static Label statusLabel(ApplicationStatus status) {
         Label l = new Label(status.label());
         l.getStyleClass().addAll("status", "status-" + status.name());
@@ -94,9 +96,9 @@ public final class Ui {
         return t;
     }
 
-    /** For short lists: size the table to its rows instead of stretching it down the page. */
+    // For short lists: size the table to its rows instead of stretching it down the page.
     public static void fitRows(TableView<?> t, int rows) {
-        double h = 32 + Math.max(rows, 2) * 25;
+        double h = 36 + Math.max(rows, 2) * 27;
         t.setMinHeight(h);
         t.setPrefHeight(h);
         t.setMaxHeight(h);
@@ -122,7 +124,7 @@ public final class Ui {
         return l;
     }
 
-    /** Page container: title, optional subtitle, then the given content. */
+    // Page container: title, optional subtitle, then the given content.
     public static VBox page(String title, String subtitle, Node... content) {
         VBox box = new VBox(12);
         box.getStyleClass().add("content");
@@ -166,7 +168,7 @@ public final class Ui {
         return f;
     }
 
-    /** Two-column label/control form. */
+    // Two-column label/control form.
     public static GridPane form() {
         GridPane g = new GridPane();
         g.setHgap(10);
@@ -181,7 +183,7 @@ public final class Ui {
         return g;
     }
 
-    /** Appends a row to a form() grid. */
+    // Appends a row to a form() grid.
     public static void addRow(GridPane grid, String label, Node control) {
         int row = grid.getRowCount();
         Label l = new Label(label);
@@ -193,7 +195,7 @@ public final class Ui {
         }
     }
 
-    /** Four-column form (two label/field pairs per row) for wide screens. */
+    // Four-column form (two label/field pairs per row) for wide screens.
     public static GridPane wideForm() {
         GridPane g = new GridPane();
         g.setHgap(10);
@@ -209,7 +211,7 @@ public final class Ui {
         return g;
     }
 
-    /** Adds label/control at (row, pair) where pair is 0 or 1. */
+    // Adds label/control at (row, pair) where pair is 0 or 1.
     public static void put(GridPane grid, int row, int pair, String label, Node control) {
         Label l = new Label(label);
         l.getStyleClass().add("form-label");
@@ -220,49 +222,77 @@ public final class Ui {
         }
     }
 
-    /** Tricolour strip plus the white masthead; extra nodes (user, logout...) go on the right. */
-    public static VBox masthead(Node... right) {
-        Region saffron = new Region();
-        Region white = new Region();
-        Region green = new Region();
-        saffron.getStyleClass().add("strip-saffron");
-        white.getStyleClass().add("strip-white");
-        green.getStyleClass().add("strip-green");
-        HBox strip = new HBox(saffron, white, green);
-        HBox.setHgrow(saffron, Priority.ALWAYS);
-        HBox.setHgrow(white, Priority.ALWAYS);
-        HBox.setHgrow(green, Priority.ALWAYS);
-        Label title = new Label("Government Scheme Management System");
-        title.getStyleClass().add("masthead-title");
-        Label sub = new Label("योजना सेवा पोर्टल | Scheme Services Portal");
+    // Header with the SchemeSeva name. Anything passed in (search, user, logout) goes on the right.
+    public static HBox masthead(Node... right) {
+        Label scheme = new Label("Scheme");
+        scheme.getStyleClass().add("wordmark");
+        Label seva = new Label("Seva");
+        seva.getStyleClass().add("wordmark-accent");
+        Label sub = new Label("Government Scheme\nManagement System");
         sub.getStyleClass().add("masthead-sub");
-        HBox bar = new HBox(new VBox(title, sub), spacer());
+        HBox bar = new HBox(new HBox(scheme, seva), sub, spacer());
         bar.getChildren().addAll(right);
         bar.getStyleClass().add("masthead");
-        return new VBox(strip, bar);
+        return bar;
     }
 
-    /** A row of small "value over label" figures, used at the top of overview pages. */
-    public static HBox summaryRow(String... labelValuePairs) {
-        HBox row = new HBox();
-        row.getStyleClass().add("summary-row");
-        row.setMaxWidth(Region.USE_PREF_SIZE);
-        for (int i = 0; i + 1 < labelValuePairs.length; i += 2) {
-            Label value = new Label(labelValuePairs[i + 1]);
-            value.getStyleClass().add("summary-value");
-            Label label = new Label(labelValuePairs[i]);
-            label.getStyleClass().add("summary-label");
-            VBox item = new VBox(value, label);
-            item.getStyleClass().add("summary-item");
-            row.getChildren().add(item);
+    // Summary card with a coloured top edge: accent is "", "green", "amber" or "red".
+    public static VBox stat(String label, String value, String accent) {
+        Label v = new Label(value);
+        v.getStyleClass().add("stat-value");
+        Label l = new Label(label);
+        l.getStyleClass().add("stat-label");
+        VBox box = new VBox(v, l);
+        box.getStyleClass().add("stat");
+        if (!accent.isEmpty()) {
+            box.getStyleClass().add("stat-" + accent);
         }
-        return row;
+        HBox.setHgrow(box, Priority.ALWAYS);
+        box.setMaxWidth(Double.MAX_VALUE);
+        return box;
     }
 
-    /**
-     * Application tracker: Submitted, Under review, Approved, Disbursed (or Rejected),
-     * each with the date it happened and who did it, taken from the audit history.
-     */
+    public static HBox stats(VBox... cards) {
+        return new HBox(10, cards);
+    }
+
+    // Rounded label in the colours of .status-KEY, e.g. pill("Eligible", "ELIGIBLE").
+    public static Label pill(String text, String key) {
+        Label l = new Label(text);
+        l.getStyleClass().addAll("status", "status-" + key);
+        return l;
+    }
+
+    // Small rounded green tag such as "Housing" or "Rural".
+    public static Label tag(String text) {
+        Label l = new Label(text);
+        l.getStyleClass().add("tag");
+        return l;
+    }
+
+    // One row per scheme: name, a ProgressBar of how much of its budget is used, and the percentage.
+    public static VBox fundBars(List<Scheme> schemes) {
+        VBox rows = new VBox(8);
+        for (Scheme s : schemes) {
+            double used = s.getFundPool().getUtilisationPercent() / 100.0;
+            Label name = new Label(s.getName());
+            name.getStyleClass().add("bar-name");
+            ProgressBar bar = new ProgressBar(used);
+            bar.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(bar, Priority.ALWAYS);
+            if (used > 0.6) {
+                bar.getStyleClass().add("high");          // amber: the scheme is running out of money
+            }
+            Label pct = new Label(Fmt.percent(s.getFundPool().getUtilisationPercent()));
+            pct.getStyleClass().add("bar-value");
+            HBox row = new HBox(10, name, bar, pct);
+            row.setAlignment(Pos.CENTER_LEFT);
+            rows.getChildren().add(row);
+        }
+        return rows;
+    }
+
+    // Progress tracker: each stage shows the date and who did it, taken from the audit history.
     public static HBox tracker(ApplicationStatus current, List<AuditEntry> history) {
         Map<String, AuditEntry> reached = new HashMap<>();
         for (AuditEntry e : history) {
@@ -308,7 +338,7 @@ public final class Ui {
         return d == null || d.length() < 10 ? "" : Fmt.date(LocalDate.parse(d.substring(0, 10)));
     }
 
-    /** Eligibility check as a table: Rule | Required | You have | Result. */
+    // Eligibility check as a table: Rule | Required | You have | Result.
     public static GridPane ruleTable(EligibilityResult result) {
         GridPane g = new GridPane();
         g.getStyleClass().add("rule-grid");
@@ -340,7 +370,7 @@ public final class Ui {
         return g;
     }
 
-    /** Green or red box under the rule table with the overall result. */
+    // Green or red box under the rule table with the overall result.
     public static Label verdict(boolean eligible, String text) {
         Label l = new Label(text);
         l.setWrapText(true);

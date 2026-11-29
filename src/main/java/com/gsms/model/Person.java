@@ -1,6 +1,6 @@
 package com.gsms.model;
 
-/** Common parent of every kind of user. Each subclass says which Role it has. */
+// Common parent of every kind of user. Each subclass says which Role it has.
 public abstract class Person {
 
     protected int id;
@@ -17,7 +17,7 @@ public abstract class Person {
 
     public abstract Role getRole();
 
-    /** Text shown in the dashboard header, e.g. "Ramu Prasad Yadav (Citizen)". */
+    // Text shown in the dashboard header, e.g. "Ramu Prasad Yadav (Citizen)".
     public String getDisplayName() {
         return fullName + " (" + getRole().label() + ")";
     }

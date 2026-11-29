@@ -13,10 +13,7 @@ import javafx.stage.Stage;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * JavaFX entry point. Lifecycle: init() prepares the database (no UI allowed there),
- * start() opens the login screen, stop() logs the shutdown.
- */
+// Starts the app: init() prepares the database, start() shows the login screen.
 public class Main extends Application {
 
     private static final Logger LOG = LoggerUtil.getLogger(Main.class);

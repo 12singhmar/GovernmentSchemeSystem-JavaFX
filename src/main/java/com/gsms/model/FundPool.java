@@ -11,7 +11,7 @@ public class FundPool {
     private double disbursedAmount;
     private LocalDate lastUpdated;
 
-    /** Rounded to paise so floating-point noise never shows up on screen. */
+    // Rounded to paise so floating-point noise never shows up on screen.
     public double getRemaining() {
         return Math.round((totalBudget - disbursedAmount) * 100.0) / 100.0;
     }
@@ -21,8 +21,14 @@ public class FundPool {
     }
 
     public String getBudgetStatus() {
-        double used = totalBudget == 0 ? 0 : disbursedAmount / totalBudget;
-        return used >= 0.9 ? "CRITICAL" : used >= 0.5 ? "MODERATE" : "HEALTHY";
+        double used = getUtilisationPercent();
+        if (used >= 90) {
+            return "CRITICAL";
+        }
+        if (used >= 50) {
+            return "MODERATE";
+        }
+        return "HEALTHY";
     }
 
     public boolean canPay(double amount) {

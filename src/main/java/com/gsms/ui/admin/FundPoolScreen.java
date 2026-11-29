@@ -73,8 +73,9 @@ public class FundPoolScreen {
             budget += s.getFundPool().getTotalBudget();
             paid += s.getFundPool().getDisbursedAmount();
         }
-        HBox stats = Ui.summaryRow("Total budget", Fmt.money(budget), "Paid out", Fmt.money(paid),
-                "Remaining", Fmt.money(budget - paid));
+        HBox stats = Ui.stats(Ui.stat("Total budget", Fmt.money(budget), ""),
+                Ui.stat("Paid out", Fmt.money(paid), "green"),
+                Ui.stat("Remaining", Fmt.money(budget - paid), "amber"));
         return Ui.page("Fund Pools", null,
                 stats, table);
     }

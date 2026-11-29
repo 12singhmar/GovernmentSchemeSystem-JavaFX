@@ -3,7 +3,7 @@ package com.gsms.util;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-/** Display formatting shared by screens, messages and reports. */
+// Display formatting shared by screens, messages and reports.
 public final class Fmt {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd MMM yyyy");
@@ -11,7 +11,7 @@ public final class Fmt {
     private Fmt() {
     }
 
-    /** 7599670048.5 -> "₹7,59,96,70,048.50" (Indian lakh/crore digit grouping). */
+    // 7599670048.5 -> "₹7,59,96,70,048.50" (Indian lakh/crore digit grouping).
     public static String money(Double amount) {
         if (amount == null) {
             return "";

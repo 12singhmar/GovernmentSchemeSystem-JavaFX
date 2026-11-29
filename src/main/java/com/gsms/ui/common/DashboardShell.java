@@ -10,6 +10,7 @@ import javafx.scene.Node;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
@@ -24,11 +25,8 @@ import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * Shared dashboard layout (BorderPane): header with the user's name and Logout on top,
- * navigation buttons on the left, the selected page in the centre.
- * Each page is rebuilt when opened, so it always shows fresh data.
- */
+// Layout used by all three dashboards: header on top, menu on the left, the open page in the centre.
+// A page is rebuilt every time it is opened, so it always shows fresh data.
 public class DashboardShell {
 
     private static final Logger LOG = LoggerUtil.getLogger(DashboardShell.class);
@@ -44,6 +42,14 @@ public class DashboardShell {
     private final Map<String, Page> pages = new LinkedHashMap<>();
     private final Map<String, ToggleButton> buttons = new LinkedHashMap<>();
     private String current;
+    private String pendingSearch;
+
+    // Text typed in the header search, handed once to Browse Schemes.
+    public String takeSearch() {
+        String s = pendingSearch;
+        pendingSearch = null;
+        return s;
+    }
 
     public DashboardShell(String roleTitle) {
         // right side of the masthead: who is logged in, and the account links
@@ -62,7 +68,20 @@ public class DashboardShell {
         });
 
         nav.getStyleClass().add("nav");
-        root.setTop(Ui.masthead(who, password, logout));
+        if ("Citizen".equals(roleTitle)) {
+            // header search: Enter opens Browse Schemes filtered by the text
+            TextField search = Ui.field("Search schemes...");
+            search.getStyleClass().add("masthead-search");
+            search.setFocusTraversable(false);      // keep the placeholder visible until clicked
+            search.setOnAction(e -> {
+                pendingSearch = search.getText();
+                search.clear();
+                open("Browse Schemes");
+            });
+            root.setTop(Ui.masthead(search, who, password, logout));
+        } else {
+            root.setTop(Ui.masthead(who, password, logout));
+        }
         root.setLeft(nav);
     }
 
@@ -88,7 +107,7 @@ public class DashboardShell {
         return this;
     }
 
-    /** Shows a page by its menu label (also used by other screens to jump, e.g. after applying). */
+    // Shows a page by its menu label (also used by other screens to jump, e.g. after applying).
     public void open(String label) {
         Page page = pages.get(label);
         if (page == null) {

@@ -2,11 +2,7 @@ package com.gsms.model;
 
 import java.time.LocalDate;
 
-/**
- * A citizen's application to a scheme. The officer's decision is stored here too
- * (officerId, decisionDate, rejectionReason, remarks), as in the Oracle design.
- * UI code that also uses javafx.application.Application refers to this class by full name.
- */
+// A citizen's application to a scheme. The officer's decision is stored on it too.
 public class Application {
 
     private int id;
@@ -25,7 +21,7 @@ public class Application {
     private String rejectionReason;
     private String remarks;
 
-    /** Reference shown to users instead of the database id, e.g. GSMS/2026/000149. */
+    // Reference shown to users instead of the database id, e.g. GSMS/2026/000149.
     public static String referenceFor(int year, int id) {
         return String.format("GSMS/%d/%06d", year, id);
     }

@@ -22,7 +22,7 @@ public class AuditEntry {
         this.note = note;
     }
 
-    /** e.g. "2026-11-20 10:15   Under review, by emp004" */
+    // e.g. "2026-11-20 10:15   Under review, by emp004"
     public String describe() {
         String when = changeDate == null || changeDate.length() < 16 ? String.valueOf(changeDate) : changeDate.substring(0, 16);
         return when + "   " + label(newStatus) + ", by " + changedBy

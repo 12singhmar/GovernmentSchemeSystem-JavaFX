@@ -20,12 +20,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
 
-/** Admin reports (replaces generate_scheme_report and the Oracle report queries) and their export. */
+// Admin reports (replaces generate_scheme_report and the Oracle report queries) and their export.
 public class ReportService {
 
     private static final Logger LOG = LoggerUtil.getLogger(ReportService.class);
 
-    /** Report name -> SQL. LinkedHashMap keeps the menu order. */
+    // Report name -> SQL. LinkedHashMap keeps the menu order.
     private static final Map<String, String> REPORTS = new LinkedHashMap<>();
 
     static {
@@ -88,7 +88,7 @@ public class ReportService {
         return reportDAO.totalDisbursed();
     }
 
-    /** Small numbers for dashboard summary cards. */
+    // Small numbers for dashboard summary cards.
     public Map<String, Integer> overviewCounts() throws GsmsException {
         Map<String, Integer> m = new LinkedHashMap<>();
         m.put("Schemes", reportDAO.countRows("scheme"));
@@ -98,10 +98,7 @@ public class ReportService {
         return m;
     }
 
-    /**
-     * Writes the table with character streams: .csv gives comma-separated values,
-     * anything else gives a fixed-width text report.
-     */
+    // A .csv file gets comma-separated values; any other file gets a plain text table.
     public File export(ReportTable table, File file) throws GsmsException {
         if (file.getParentFile() != null) {
             file.getParentFile().mkdirs();

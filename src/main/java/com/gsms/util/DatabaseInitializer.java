@@ -16,10 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
-/**
- * Creates the database on first run by executing db/schema.sql and db/seed.sql
- * from the classpath inside one transaction. If anything fails, nothing is kept.
- */
+// Creates the database from db/schema.sql and db/seed.sql the first time the app runs.
 public final class DatabaseInitializer {
 
     private static final Logger LOG = LoggerUtil.getLogger(DatabaseInitializer.class);
@@ -29,7 +26,7 @@ public final class DatabaseInitializer {
     private DatabaseInitializer() {
     }
 
-    /** Builds the database if the file is missing (or if db.reset.on.start=true). */
+    // Builds the database if the file is missing (or if db.reset.on.start=true).
     public static void ensureDatabase() throws DataAccessException {
         Path db = DBConnection.getDatabasePath();
         boolean reset = ConfigLoader.getBoolean("db.reset.on.start", false);
@@ -51,7 +48,7 @@ public final class DatabaseInitializer {
         rebuild();
     }
 
-    /** Drops and recreates every table, then loads the seed data. */
+    // Drops and recreates every table, then loads the seed data.
     public static void rebuild() throws DataAccessException {
         List<String> statements = new ArrayList<>();
         statements.addAll(splitStatements(readResource(SCHEMA)));
@@ -96,10 +93,7 @@ public final class DatabaseInitializer {
         return sb.toString();
     }
 
-    /**
-     * Splits an SQL script on ';' while ignoring semicolons inside '...' strings
-     * and in -- line comments. Comments are dropped from the output.
-     */
+    // Splits a script into statements on ';', ignoring ';' inside quotes and -- comments.
     static List<String> splitStatements(String script) {
         List<String> result = new ArrayList<>();
         StringBuilder current = new StringBuilder();

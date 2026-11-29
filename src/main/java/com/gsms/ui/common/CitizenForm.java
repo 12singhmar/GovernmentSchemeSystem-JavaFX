@@ -8,10 +8,7 @@ import javafx.scene.layout.GridPane;
 
 import java.util.List;
 
-/**
- * The editable citizen fields, shared by registration and My Profile.
- * Identity fields (Aadhaar, gender, date of birth) are added by RegisterView only.
- */
+// Citizen fields shared by the registration page and My Profile.
 public class CitizenForm {
 
     public static final List<String> STATES = List.of(
@@ -41,7 +38,7 @@ public class CitizenForm {
         land.setText("0");
     }
 
-    /** Adds the fields to a wide (two pairs per row) grid starting at the given row. */
+    // Adds the fields to a wide (two pairs per row) grid starting at the given row.
     public int addTo(GridPane g, int row) {
         Ui.put(g, row, 0, "Full name *", fullName);
         Ui.put(g, row++, 1, "Category *", category);
@@ -75,7 +72,7 @@ public class CitizenForm {
         ifsc.setText(c.getIfscCode());
     }
 
-    /** Copies the fields into c; number-format problems are added to v. */
+    // Copies the fields into c; number-format problems are added to v.
     public void copyInto(Citizen c, Validator v) {
         c.setFullName(trim(fullName.getText()));
         c.setCategory(category.getValue());

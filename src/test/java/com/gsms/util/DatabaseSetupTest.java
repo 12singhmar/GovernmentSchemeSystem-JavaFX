@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Phase 1 check: builds a fresh database in a temp folder from the SQL scripts and probes it. */
+// Phase 1 check: builds a fresh database in a temp folder from the SQL scripts and probes it.
 class DatabaseSetupTest {
 
     @TempDir

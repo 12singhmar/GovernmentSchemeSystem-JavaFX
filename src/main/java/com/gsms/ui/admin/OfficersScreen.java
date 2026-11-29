@@ -19,7 +19,7 @@ import javafx.scene.layout.GridPane;
 
 import java.time.LocalDate;
 
-/** Create officers (each gets a login named after the employee code), edit, deactivate, reset password. */
+// Create officers (each gets a login named after the employee code), edit, deactivate, reset password.
 public class OfficersScreen {
 
     private final AdminService admin = new AdminService();

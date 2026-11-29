@@ -16,7 +16,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-/** One login screen for all three roles; the account's role decides which dashboard opens. */
+// One login screen for all three roles; the account's role decides which dashboard opens.
 public class LoginView {
 
     private final AuthService auth = new AuthService();
@@ -28,7 +28,7 @@ public class LoginView {
     public Parent build() {
         Label heading = new Label("Sign in");
         heading.getStyleClass().add("login-heading");
-        Label hint = new Label("Citizens, officers and administrators use the same sign-in.");
+        Label hint = new Label("For citizens, officers and administrators");
         hint.getStyleClass().add("muted");
         hint.setWrapText(true);
 
@@ -38,7 +38,7 @@ public class LoginView {
         error.getStyleClass().add("error-text");
         error.setWrapText(true);
 
-        Button login = new Button("Sign in");
+        Button login = new Button("Sign In \u2192");
         login.getStyleClass().add("primary");
         login.setDefaultButton(true);
         login.setOnAction(e -> attemptLogin());
@@ -46,21 +46,31 @@ public class LoginView {
         Hyperlink register = new Hyperlink("New citizen? Register");
         register.setOnAction(e -> Navigator.showRegister());
 
-        VBox form = new VBox(heading, hint, new Label("Username"), username, new Label("Password"), password,
+        VBox form = new VBox(heading, hint, formLabel("Username"), username, formLabel("Password"), password,
                 error, new HBox(14, login, register));
         ((HBox) form.getChildren().get(form.getChildren().size() - 1)).setAlignment(Pos.CENTER_LEFT);
         form.getStyleClass().add("login-form");
         form.setMaxWidth(380);
         form.setMaxHeight(VBox.USE_PREF_SIZE);
 
+        login.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(login, javafx.scene.layout.Priority.ALWAYS);
+        form.setMinWidth(360);
         VBox centre = new VBox(form);
-        centre.setPadding(new Insets(60, 0, 0, 90));
+        centre.setAlignment(Pos.TOP_CENTER);
+        centre.setPadding(new Insets(70, 0, 0, 0));
 
         BorderPane root = new BorderPane();
         root.getStyleClass().add("login-page");
         root.setTop(Ui.masthead());
         root.setCenter(centre);
         return root;
+    }
+
+    private static Label formLabel(String text) {
+        Label l = new Label(text);
+        l.getStyleClass().add("form-label");
+        return l;
     }
 
     private void attemptLogin() {
