@@ -78,7 +78,9 @@ public class ReviewWindow {
         Ui.addRow(budget, "This benefit", new Label(Fmt.money(benefit)));
         Label after = new Label(affordable ? Fmt.money(remaining - benefit)
                 : "Short by " + Fmt.money(benefit - remaining) + ". Approval will be refused.");
-        after.getStyleClass().add(affordable ? "mono" : "bad");
+        if (!affordable) {
+            after.getStyleClass().add("bad");
+        }
         Ui.addRow(budget, "After approval", after);
 
         boolean eligible = details.getEligibility().isEligible();

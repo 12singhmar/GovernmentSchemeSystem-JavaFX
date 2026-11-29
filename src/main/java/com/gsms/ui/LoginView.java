@@ -30,6 +30,7 @@ public class LoginView {
         heading.getStyleClass().add("login-heading");
         Label hint = new Label("Citizens, officers and administrators use the same sign-in.");
         hint.getStyleClass().add("muted");
+        hint.setWrapText(true);
 
         username = new TextField();
         password = new PasswordField();
